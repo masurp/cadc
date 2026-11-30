@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From pixels to numbers</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../shared/light.css">
+<style>
+  /* the four categories: violet, blue, green, amber. No orange-red: that hue is the
+     course's negative class and week 4's era colour. */
+  :root{ --accent:#6f5aa8; --accent-tint:#ece7f5;
+         --protest:#6f5aa8; --speech:#2678b0; --flood:#2a8558; --football:#a8843a; }
+  .kick{font-size:11px; font-weight:700; letter-spacing:.09em; fill:var(--muted)}
+  .kick.acc{fill:var(--accent)}
+  .body{font-size:13px; fill:var(--ink-3)}
+  .body.k{fill:var(--ink); font-weight:500}
+  .sent{font-size:18px; font-weight:500; fill:var(--ink)}
+  .sent.s{font-size:14px}
+  .mono{font-family:var(--mono); font-size:12px; fill:var(--ink-2)}
+  .px{font-family:var(--mono); font-size:10.5px}
+  .num{font-size:26px; font-weight:700; fill:var(--accent); font-variant-numeric:tabular-nums}
+  .card{fill:var(--surface); stroke:var(--border); stroke-width:1.1}
+  .enc{fill:var(--accent-tint); stroke:var(--accent); stroke-width:1.2}
+  .encl{font-size:11px; font-weight:700; letter-spacing:.08em; fill:var(--accent); text-anchor:middle}
+  .frame{fill:none; stroke:var(--border); stroke-width:1}
+  .grid7{stroke:#fff; stroke-width:1; opacity:.85}
+  .sel{fill:none; stroke:var(--ink); stroke-width:1.6}
+  .guide{stroke:var(--ink-3); stroke-width:.8; stroke-dasharray:3 3; fill:none}
+  .pick{fill:none; stroke:var(--accent); stroke-width:2}
+  .ph{stroke:#fff; stroke-width:1.2; fill:none}
+  .ring{fill:none; stroke-width:3}
+  .ltext{font-size:13px; font-weight:700}
+  .cosl{font-family:var(--mono); font-size:11.5px; fill:var(--ink-2); text-anchor:middle;
+        paint-order:stroke; stroke:#faf8f4; stroke-width:4px; stroke-linejoin:round}
+  .cosl.best{font-weight:700; fill:var(--ink)}
+  .strip{fill:#2e2d29} .hole{fill:#faf8f4; opacity:.75} .cell{fill:#55534c}
+  .wave{stroke:var(--ink-3); stroke-width:2; stroke-linecap:round}
+  .tl{stroke:#c9c5ba; stroke-width:3; stroke-linecap:round}
+  .stepnav{font-size:15px; font-weight:700; cursor:pointer} .stepnav:hover{fill:var(--ink)}
+  .in{animation:in .5s ease both}
+  @keyframes in{from{opacity:0} to{opacity:1}}
+  @media (prefers-reduced-motion: reduce){ .in{animation:none} }
+</style>
+</head>
+<!-- ===========================================================================
+  WEEK 6, OUTLOOK: how an image becomes numbers. The image counterpart of week
+  1's "From text to numbers" and week 3's "Words as vectors".
+
+  Steps (#N opens step N; forward and back through ../shared/stepnav.js):
+    0  a photo beside a sentence
+    1  the photo as pixels; one corner enlarged, three colour values per pixel
+    2  the photo cut into 7 x 7 patches, each patch a vector
+    3  one vector for the photo, one for the sentence, same length
+    4  one space for both: twelve photos and four label texts
+    5  one photo and its cosine to each of the four texts
+    6  every photo framed in the colour of its nearest text
+    7  video: sampled frames and the transcript of the sound, each by the same route
+
+  WHAT IS REAL. Everything in steps 1 to 6 comes from _scripts/build_pixels.py
+  (data.js): the colour values (the photo as the model reads it, 224 x 224,
+  reduced to 28 x 28 so the squares are visible), the first three numbers of six
+  patch vectors, the first five numbers of the photo's and the sentence's vector,
+  every cosine, every nearest text. Model: CLIP ViT-B/32 (Radford et al., 2021,
+  "Learning transferable visual models from natural language supervision",
+  ICML), openai/clip-vit-base-patch32. The map is a PCA of the sixteen vectors,
+  images and texts each centred on their own mean first (CLIP keeps the two in
+  separate regions: Liang et al., 2022, "Mind the gap", NeurIPS); overlapping
+  photos are pushed apart by at most .08 of the map's width. Cosines are computed
+  in all 512 dimensions and are not affected by either.
+  WHAT IS ILLUSTRATIVE. Step 7 is a schematic: no clip was processed.
+
+  Photos: Wikimedia Commons, credits in data.js (photos[].credit) and on the
+  site's licence page. No caption band: the narration is in the speaker notes.
+=========================================================================== -->
+<body>
+<svg id="chart" viewBox="0 0 1000 450" preserveAspectRatio="xMidYMid meet" role="img"
+     aria-label="How an image becomes numbers: a photo beside a sentence; the photo as a grid of pixels with three colour values each; the photo cut into forty-nine patches that each become a vector; one vector for the photo and one for a sentence; twelve photos and four label texts in one space; a photo takes the label of its nearest text; and video as sampled frames plus a transcript. Click to step through.">
+  <g id="scene"></g>
+  <g id="hud"></g>
+</svg>
+<noscript><p style="max-width:34em;margin:2em;font-family:sans-serif">Needs JavaScript: how an image becomes numbers.</p></noscript>
+
+<script src="data.js"></script>
+<script src="../shared/stepnav.js"></script>
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg", D = window.PIXELS;
+  function el(t, a) { var e = document.createElementNS(NS, t); for (var k in a) if (a[k] != null) e.setAttribute(k, a[k]); return e; }
+  function add(p, t, a) { var e = el(t, a); p.appendChild(e); return e; }
+  function g(p, a) { return add(p, "g", a || {}); }
+  function txt(p, s, a) { var t = add(p, "text", a || {}); t.textContent = s; return t; }
+  function width(t, s, size) { return typeof t.getComputedTextLength === "function" ? t.getComputedTextLength() : s.length * (size || 13) * .55; }
+  /* measured wrap: returns the y of the last baseline */
+  function wrap(p, s, o) {
+    var t = add(p, "text", { x: o.x, y: o.y, "class": o.cls || "body", "text-anchor": o.anchor || "start" });
+    var probe = add(t, "tspan", {}), words = s.split(/\s+/), lines = [], cur = "", lh = o.lh || 17;
+    words.forEach(function (w) {
+      var test = cur ? cur + " " + w : w; probe.textContent = test;
+      if (cur && width(probe, test, o.size) > o.width) { lines.push(cur); cur = w; } else cur = test;
+    });
+    if (cur) lines.push(cur);
+    t.removeChild(probe);
+    lines.forEach(function (ln, j) { var ts = add(t, "tspan", { x: o.x, dy: j ? lh : 0 }); ts.textContent = ln; });
+    return o.y + (lines.length - 1) * lh;
+  }
+  function arrow(p, x1, y1, x2, y2, cls) {
+    add(p, "line", { x1: x1, y1: y1, x2: x2, y2: y2, "class": cls || "arrow" });
+    var a = Math.atan2(y2 - y1, x2 - x1), s = 6;
+    add(p, "path", { "class": cls || "arrow", d: "M " + (x2 - s * Math.cos(a - .5)) + " " + (y2 - s * Math.sin(a - .5)) + " L " + x2 + " " + y2 +
+                     " L " + (x2 - s * Math.cos(a + .5)) + " " + (y2 - s * Math.sin(a + .5)) });
+  }
+  function fmt(v) { var s = (Math.abs(v) < .005 ? 0 : v).toFixed(2); return s.replace("-", "−"); }
+  function vec(v) { return "[ " + v.map(fmt).join(", ") + ", … ]"; }
+  function rgb(hex) { return [0, 2, 4].map(function (i) { return parseInt(hex.substr(i, 2), 16); }); }
+
+  var S = document.getElementById("scene"), started = false;
+  var COL = { protest: "var(--protest)", speech: "var(--speech)", flood: "var(--flood)", football: "var(--football)" };
+
+  /* -- the photo, as the model reads it: a square, 224 pixels a side ------------- */
+  var PX = 60, PY = 78, PS = 300;
+  function photo(p, x, y, s) {
+    add(p, "image", { href: D.hero.img, x: x, y: y, width: s, height: s, preserveAspectRatio: "none" });
+    add(p, "rect", { "class": "frame", x: x, y: y, width: s, height: s });
+  }
+  function mosaic(p) {
+    var c = PS / 28, k = g(p);
+    D.hero.mosaic.forEach(function (row, r) {
+      for (var j = 0; j < 28; j++) add(k, "rect", { x: PX + j * c, y: PY + r * c, width: c + .4, height: c + .4, fill: "#" + row.substr(j * 6, 6) });
+    });
+    return c;
+  }
+  /* the 4 x 4 block with the most varied colours, so the enlargement is worth reading */
+  var BLOCK = (function () {
+    var best = null;
+    for (var r = 2; r <= 22; r++) for (var c = 2; c <= 22; c++) {
+      var v = [], i, j, k;
+      for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) v.push(rgb(D.hero.mosaic[r + i].substr((c + j) * 6, 6)));
+      var sc = 0;
+      for (k = 0; k < 3; k++) {
+        var m = 0; v.forEach(function (q) { m += q[k] / 16; });
+        v.forEach(function (q) { sc += (q[k] - m) * (q[k] - m); });
+      }
+      if (!best || sc > best.sc) best = { r: r, c: c, sc: sc };
+    }
+    return best;
+  })();
+
+  function scene03(n, G) {
+    if (n <= 2) {
+      txt(G, n === 0 ? "A PHOTO" : n === 1 ? "THE PHOTO AS PIXELS" : "THE PHOTO IN 49 PATCHES", { x: PX, y: PY - 14, "class": "kick" });
+      photo(G, PX, PY, PS);
+    }
+    if (n === 0) {
+      wrap(G, "A person sees a crowd, banners and a street.", { x: PX, y: PY + PS + 24, width: PS });
+      var X = 470, W = 460;
+      txt(G, "A SENTENCE", { x: X, y: PY - 14, "class": "kick" });
+      add(G, "rect", { "class": "card", x: X, y: PY, width: W, height: 74, rx: 6 });
+      txt(G, D.sentence.text, { x: X + 22, y: PY + 44, "class": "sent" });
+      wrap(G, "A person reads who does what, and where.", { x: X, y: PY + 74 + 24, width: W });
+      wrap(G, "A computer needs both as numbers. Weeks 1 to 4 did that for the sentence.", { x: X, y: PY + PS - 20, width: W, cls: "body k" });
+    }
+    if (n === 1) {
+      var m = g(G, { "class": started ? "in" : "" }), c = mosaic(m);
+      var bx = PX + BLOCK.c * c, by = PY + BLOCK.r * c;
+      add(m, "rect", { "class": "sel", x: bx, y: by, width: 4 * c, height: 4 * c });
+      wrap(G, "Shown at 28 × 28 pixels, so that the squares are visible.", { x: PX, y: PY + PS + 24, width: PS });
+      var ZX = 470, CW = 70, CH = 56;
+      txt(G, "ONE CORNER, ENLARGED: 4 × 4 PIXELS", { x: ZX, y: PY - 14, "class": "kick" });
+      add(G, "path", { "class": "guide", d: "M " + (bx + 4 * c) + " " + by + " L " + ZX + " " + PY + " M " + (bx + 4 * c) + " " + (by + 4 * c) + " L " + ZX + " " + (PY + 4 * CH) });
+      for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) {
+        var hex = D.hero.mosaic[BLOCK.r + i].substr((BLOCK.c + j) * 6, 6), v = rgb(hex);
+        var x = ZX + j * CW, y = PY + i * CH, lum = .299 * v[0] + .587 * v[1] + .114 * v[2];
+        add(G, "rect", { x: x, y: y, width: CW, height: CH, fill: "#" + hex, stroke: "#faf8f4", "stroke-width": 1 });
+        ["R", "G", "B"].forEach(function (ch, k) {
+          txt(G, ch + " " + v[k], { x: x + 9, y: y + 19 + k * 13, "class": "px", style: "fill:" + (lum > 140 ? "#1a1a17" : "#ffffff") });
+        });
+      }
+      add(G, "rect", { "class": "sel", x: ZX, y: PY, width: 4 * CW, height: 4 * CH });
+      var LX = ZX + 4 * CW + 26, LW = 1000 - 40 - LX;
+      var yy = wrap(G, "One pixel is three numbers: red, green and blue, each from 0 to 255.", { x: LX, y: PY + 16, width: LW });
+      txt(G, "150,528", { x: LX, y: yy + 52, "class": "num" });
+      wrap(G, "numbers for this photo as the model reads it: 224 × 224 pixels, three values each.", { x: LX, y: yy + 74, width: LW });
+      wrap(G, "The numbers record colour. Nothing in them says protest.", { x: ZX, y: PY + PS - 20, width: 460, cls: "body k" });
+    }
+    if (n === 2) {
+      var k7 = g(G, { "class": started ? "in" : "" }), s = PS / 7, q;
+      for (q = 1; q < 7; q++) {
+        add(k7, "line", { "class": "grid7", x1: PX + q * s, y1: PY, x2: PX + q * s, y2: PY + PS });
+        add(k7, "line", { "class": "grid7", x1: PX, y1: PY + q * s, x2: PX + PS, y2: PY + q * s });
+      }
+      D.hero.patches.forEach(function (p) {
+        add(k7, "rect", { "class": "pick", x: PX + (p.i % 7) * s, y: PY + Math.floor(p.i / 7) * s, width: s, height: s });
+      });
+      wrap(G, "7 × 7 patches of 32 × 32 pixels each.", { x: PX, y: PY + PS + 24, width: PS });
+      var RX = 470; txt(G, "EACH PATCH BECOMES A VECTOR", { x: RX, y: PY - 14, "class": "kick" });
+      var y2 = PY, prev = -1, RH = 37, lastY = 0, lastW = 0;
+      D.hero.patches.forEach(function (p) {
+        if (prev >= 0 && p.i - prev > 1) { txt(G, "⋮", { x: RX + 14, y: y2 + 15, "class": "body", "text-anchor": "middle" }); y2 += 24; }
+        var im = add(G, "svg", { x: RX, y: y2, width: 30, height: 30, viewBox: ((p.i % 7) * 64) + " " + (Math.floor(p.i / 7) * 64) + " 64 64" });
+        add(im, "image", { href: D.hero.img, x: 0, y: 0, width: 448, height: 448 });
+        add(G, "rect", { "class": "pick", x: RX, y: y2, width: 30, height: 30, "stroke-width": 1.4 });
+        txt(G, "patch " + (p.i + 1), { x: RX + 44, y: y2 + 19, "class": "body" });
+        arrow(G, RX + 112, y2 + 15, RX + 146, y2 + 15);
+        var vt = txt(G, vec(p.v), { x: RX + 160, y: y2 + 19, "class": "mono" });
+        lastW = width(vt, vec(p.v), 13); lastY = y2; prev = p.i; y2 += RH;
+      });
+      txt(G, "768 numbers each", { x: RX + 160 + lastW + 16, y: lastY + 19, "class": "body" });
+      wrap(G, "The patches are to the photo what tokens are to a sentence.", { x: RX, y: PY + PS - 20 + 0, width: 460, cls: "body k" });
+    }
+    if (n === 3) {
+      var rows = [{ y: 135, enc: "IMAGE ENCODER", sub: "a transformer over the 49 patches", v: D.hero.vec },
+                  { y: 315, enc: "TEXT ENCODER", sub: "a transformer over the tokens", v: D.sentence.vec }];
+      txt(G, "ONE VECTOR FOR THE PHOTO, ONE FOR THE SENTENCE", { x: 60, y: 44, "class": "kick" });
+      photo(G, 60, 75, 120);
+      add(G, "rect", { "class": "card", x: 40, y: 277, width: 160, height: 76, rx: 6 });
+      wrap(G, D.sentence.text, { x: 120, y: 304, width: 136, cls: "sent s", anchor: "middle", lh: 19, size: 14 });
+      var vx = 500, vw = 0;
+      rows.forEach(function (r) {
+        arrow(G, 212, r.y, 258, r.y);
+        add(G, "rect", { "class": "enc", x: 270, y: r.y - 34, width: 170, height: 68, rx: 6 });
+        txt(G, r.enc, { x: 355, y: r.y - 6, "class": "encl" });
+        wrap(G, r.sub, { x: 355, y: r.y + 13, width: 150, anchor: "middle", lh: 14, cls: "body", size: 11.5 });
+        arrow(G, 450, r.y, 488, r.y);
+        var t = txt(G, vec(r.v), { x: vx + 12, y: r.y + 4, "class": "mono" });
+        vw = Math.max(vw, width(t, vec(r.v), 13) + 24);
+      });
+      rows.forEach(function (r) {
+        G.insertBefore(el("rect", { "class": "card", x: vx, y: r.y - 17, width: vw, height: 34, rx: 5 }), G.firstChild);
+        txt(G, "512 numbers", { x: vx + 12, y: r.y + 36, "class": "body" });
+      });
+      var bx2 = vx + vw + 16;
+      add(G, "path", { "class": "brace", d: "M " + bx2 + " 135 H " + (bx2 + 12) + " V 315 H " + bx2 + " M " + (bx2 + 12) + " 225 H " + (bx2 + 24) });
+      var tx = bx2 + 34, tw = 1000 - 36 - tx;
+      var y3 = wrap(G, "Same length and same space, so the two can be compared.", { x: tx, y: 196, width: tw, cls: "body k" });
+      txt(G, "cosine", { x: tx, y: y3 + 26, "class": "body" });
+      txt(G, D.hero.cos_sentence.toFixed(2), { x: tx, y: y3 + 50, "class": "num", "font-size": "21" });
+      wrap(G, "The model was trained on 400 million pairs of an image and its caption, so that a pair lands close together.", { x: 60, y: 408, width: 880 });
+    }
+  }
+
+  /* -- the map ------------------------------------------------------------------ */
+  var MX0 = 78, MX1 = 922, MY0 = 86, MY1 = 384, TH = 46;
+  function mx(p) { return MX0 + p.x * (MX1 - MX0); }
+  function my(p) { return MY1 - p.y * (MY1 - MY0); }
+  function byCat(c) { for (var i = 0; i < D.labels.length; i++) if (D.labels[i].cat === c) return D.labels[i]; }
+  function sceneMap(n, G) {
+    var KICK = { 4: "ONE SPACE FOR PHOTOS AND TEXTS", 5: "A PHOTO AND ITS COSINE TO EACH TEXT", 6: "EVERY PHOTO TAKES THE LABEL OF ITS NEAREST TEXT" };
+    txt(G, KICK[n], { x: 40, y: 40, "class": "kick" });
+    var hit = D.photos.filter(function (p) { return p.pred === p.cat; }).length;
+    txt(G, n === 6 ? hit + " of " + D.photos.length + " as intended, without a training example"
+                   : D.photos.length + " photos and " + D.labels.length + " texts through one model",
+        { x: 960, y: 40, "class": "body" + (n === 6 ? " k" : ""), "text-anchor": "end" });
+    txt(G, "Two axes of the 512; the cosines use all of them.", { x: 40, y: 436, "class": "body" });
+    var lines = g(G), marks = g(G), labs = g(G), top = g(G);
+    var focus = D.photos.filter(function (p) { return p.key === "flood3"; })[0] || D.photos[0];
+    D.photos.forEach(function (p) {
+      var x = mx(p), y = my(p), k = g(marks, { opacity: n === 5 && p !== focus ? .3 : 1 });
+      add(k, "image", { href: p.img, x: x - TH / 2, y: y - TH / 2, width: TH, height: TH });
+      add(k, "rect", { "class": "ph", x: x - TH / 2, y: y - TH / 2, width: TH, height: TH });
+      if (n === 6) {
+        var L = byCat(p.pred);
+        add(lines, "line", { x1: x, y1: y, x2: mx(L), y2: my(L), stroke: COL[p.pred], "stroke-width": 1, opacity: .55 });
+        add(k, "rect", { "class": "ring" + (started ? " in" : ""), x: x - TH / 2 - 1.5, y: y - TH / 2 - 1.5, width: TH + 3, height: TH + 3, stroke: COL[p.pred] });
+      }
+      if (n === 5 && p === focus) add(k, "rect", { "class": "ring", x: x - TH / 2 - 1.5, y: y - TH / 2 - 1.5, width: TH + 3, height: TH + 3, stroke: "var(--ink)" });
+    });
+    /* the texts: a diamond at the position, the words on whichever side is free of photos */
+    D.labels.forEach(function (L) {
+      var x = mx(L), y = my(L);
+      add(labs, "rect", { x: x - 5, y: y - 5, width: 10, height: 10, fill: COL[L.cat], transform: "rotate(45 " + x + " " + y + ")" });
+      var t = txt(labs, "“" + L.text + "”", { x: x + 12, y: y + 4.5, "class": "ltext", fill: COL[L.cat] });
+      var w = width(t, L.text + "  ", 13);
+      function clash(x0) {
+        var cnt = x0 < 30 || x0 + w > 970 ? 5 : 0;
+        D.photos.forEach(function (p) { if (mx(p) + TH / 2 + 4 > x0 && mx(p) - TH / 2 - 4 < x0 + w && Math.abs(my(p) - y) < TH / 2 + 10) cnt++; });
+        return cnt;
+      }
+      if (clash(x - 12 - w) < clash(x + 12)) { t.setAttribute("x", x - 12); t.setAttribute("text-anchor", "end"); }
+    });
+    if (n === 5) {
+      var best = byCat(focus.pred);
+      D.labels.forEach(function (L, j) {
+        var b = L === best, x1 = mx(focus), y1 = my(focus), x2 = mx(L), y2 = my(L);
+        add(lines, "line", { x1: x1, y1: y1, x2: x2, y2: y2, stroke: b ? COL[L.cat] : "#b6b2a8", "stroke-width": b ? 2.6 : 1.2, "class": started ? "in" : "" });
+        var f = b ? .5 : .62;
+        txt(top, focus.cos[j].toFixed(2), { x: x1 + (x2 - x1) * f, y: y1 + (y2 - y1) * f + 4, "class": "cosl" + (b ? " best" : "") });
+      });
+    }
+  }
+
+  /* -- video: a schematic ------------------------------------------------------- */
+  function glyph(p, x, y, w, h) {
+    add(p, "rect", { "class": "card", x: x, y: y, width: w, height: h, rx: 3 });
+    add(p, "path", { "class": "arrow", "stroke-width": 1.2, d: "M " + (x + 4) + " " + (y + h - 5) + " l " + (w * .28) + " " + (-h * .42) + " l " + (w * .2) + " " + (h * .25) + " l " + (w * .14) + " " + (-h * .16) + " l " + (w * .2) + " " + (h * .33) });
+    add(p, "circle", { cx: x + w - 9, cy: y + 9, r: 3, fill: "none", stroke: "var(--ink-3)", "stroke-width": 1.2 });
+  }
+  function sceneVideo(G) {
+    txt(G, "VIDEO: FRAMES AND SOUND, EACH BY THE SAME ROUTE", { x: 40, y: 44, "class": "kick" });
+    var y1 = 140, y2 = 300, i;
+    /* the clip */
+    add(G, "rect", { "class": "strip", x: 40, y: y1 - 36, width: 250, height: 72, rx: 5 });
+    for (i = 0; i < 6; i++) {
+      add(G, "rect", { "class": "cell", x: 48 + i * 40, y: y1 - 22, width: 34, height: 44, rx: 2 });
+      add(G, "rect", { "class": "hole", x: 60 + i * 40, y: y1 - 32, width: 10, height: 5, rx: 1 });
+      add(G, "rect", { "class": "hole", x: 60 + i * 40, y: y1 + 27, width: 10, height: 5, rx: 1 });
+    }
+    txt(G, "the pictures: 25 frames per second", { x: 40, y: y1 + 56, "class": "body" });
+    arrow(G, 302, y1, 392, y1);
+    wrap(G, "sample one frame per second", { x: 347, y: y1 - 38, width: 100, anchor: "middle", lh: 14, size: 11.5 });
+    for (i = 0; i < 4; i++) glyph(G, 404 + i * 48, y1 - 16, 42, 32);
+    txt(G, "a few still images", { x: 404, y: y1 + 56, "class": "body" });
+    arrow(G, 604, y1, 648, y1);
+    add(G, "rect", { "class": "enc", x: 660, y: y1 - 30, width: 150, height: 60, rx: 6 });
+    txt(G, "IMAGE ENCODER", { x: 735, y: y1 + 4, "class": "encl" });
+    arrow(G, 820, y1, 852, y1);
+    for (i = 0; i < 4; i++) add(G, "rect", { "class": "card", x: 864 + i * 5, y: y1 - 24 + i * 6, width: 80, height: 22, rx: 4 });
+    txt(G, "[ … ]", { x: 864 + 15 + 40, y: y1 - 24 + 18 + 15, "class": "mono", "text-anchor": "middle" });
+    txt(G, "one vector per frame", { x: 960, y: y1 + 56, "class": "body", "text-anchor": "end" });
+    /* the sound */
+    for (i = 0; i < 50; i++) {
+      var h = 4 + 22 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * .37));
+      add(G, "line", { "class": "wave", x1: 44 + i * 5, y1: y2 - h, x2: 44 + i * 5, y2: y2 + h });
+    }
+    txt(G, "the sound", { x: 40, y: y2 + 56, "class": "body" });
+    arrow(G, 302, y2, 392, y2);
+    wrap(G, "speech to text", { x: 347, y: y2 - 12, width: 96, anchor: "middle", lh: 14, size: 11.5 });
+    add(G, "rect", { "class": "card", x: 404, y: y2 - 34, width: 186, height: 68, rx: 5 });
+    [150, 162, 120, 144].forEach(function (w, j) { add(G, "line", { "class": "tl", x1: 418, y1: y2 - 20 + j * 13, x2: 418 + w, y2: y2 - 20 + j * 13 }); });
+    txt(G, "a transcript", { x: 404, y: y2 + 56, "class": "body" });
+    arrow(G, 604, y2, 648, y2);
+    add(G, "rect", { "class": "enc", x: 660, y: y2 - 30, width: 150, height: 60, rx: 6 });
+    txt(G, "TEXT ENCODER", { x: 735, y: y2 + 4, "class": "encl" });
+    txt(G, "or any method of weeks 2 to 4", { x: 735, y: y2 - 42, "class": "body", "text-anchor": "middle" });
+    arrow(G, 820, y2, 852, y2);
+    add(G, "rect", { "class": "card", x: 864, y: y2 - 11, width: 80, height: 22, rx: 4 });
+    txt(G, "[ … ]", { x: 904, y: y2 + 4, "class": "mono", "text-anchor": "middle" });
+    txt(G, "one vector per passage", { x: 960, y: y2 + 56, "class": "body", "text-anchor": "end" });
+    wrap(G, "A 90-second news clip at one frame per second gives 90 images and one transcript, all to be coded and validated.", { x: 40, y: 408, width: 900, cls: "body k" });
+  }
+
+  var state = 0;
+  function scene(n) {
+    state = n;
+    while (S.firstChild) S.removeChild(S.firstChild);
+    var G = g(S);
+    if (n <= 3) scene03(n, G); else if (n <= 6) sceneMap(n, G); else sceneVideo(G);
+  }
+  CADCStepNav.attach({ max: 7, go: function (n) { scene(n); }, hud: document.getElementById("hud"), x: 980, y: 440 });
+  started = true;
+  /* the wraps and label sides are measured: draw again once the web font is in */
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { var s = started; started = false; scene(state); started = s; });
+})();
+</script>
+</body>
+</html>

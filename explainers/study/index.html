@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From a measurement to a study</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../shared/light.css">
+<style>
+  /* ==========================================================================
+     Week 6 lecture explainer. The four pipeline steps the course spent four
+     weeks on, and the three that turn a measurement into a study: analyse,
+     visualise, communicate. Redraw of the seven step lists in the old deck 5's
+     worked examples (Heidenreich et al.; Balluff et al.), as one row.
+
+     The first four boxes are the pipeline's, in week 1's blue and at the
+     pipeline's proportions; the three new ones are the project's colour. Click
+     / Enter / space; #N opens at step N. No caption band: narration is in the
+     slide's speaker notes.
+     ========================================================================== */
+  :root{ --accent:#0077B3; --accent-tint:#e4eef6; --study:#6f5aa8; --study-tint:#ece7f5; }
+  .box{fill:var(--surface); stroke:var(--border); stroke-width:1.2}
+  .box.on{stroke:var(--accent); stroke-width:2}
+  .box.study{stroke:var(--study); stroke-width:2; fill:var(--surface)}
+  .n{font-size:9.5px; fill:var(--faint); letter-spacing:.10em; text-anchor:middle}
+  .n.on{fill:var(--accent)} .n.study{fill:var(--study)}
+  .name{font-size:14px; font-weight:500; fill:var(--ink); text-anchor:middle}
+  .ic{color:var(--ink-2)} .ic.on{color:var(--accent)} .ic.study{color:var(--study)}
+  .arrow{stroke:var(--ink-3); stroke-width:1.6; fill:none}
+  .arrowhead{fill:var(--ink-3)}
+  .arrow.val{stroke:var(--accent); stroke-dasharray:5 4} .arrowhead.val{fill:var(--accent)}
+  .brace{fill:none; stroke-width:1.4}
+  .brace.m{stroke:var(--accent)} .brace.s{stroke:var(--study)}
+  .bl{font-size:10px; font-weight:700; letter-spacing:.09em; text-anchor:middle}
+  .bl.m{fill:var(--accent)} .bl.s{fill:var(--study)}
+  .under{font-size:9.5px; fill:var(--muted); text-anchor:middle}
+  .page{fill:var(--surface); stroke:var(--border); stroke-width:1}
+  .check{font-size:13px; font-weight:700; text-anchor:middle; fill:var(--ink-2)}
+  .step{font-size:10.5px; fill:#b6b2a8; text-anchor:end}
+  .fade{transition:opacity .45s ease, transform .45s cubic-bezier(.22,.9,.3,1)}
+  .hid{opacity:0; pointer-events:none}
+  .hid.rise{transform:translateY(10px)}
+  @media (prefers-reduced-motion: reduce){ .fade{transition:none} .hid.rise{transform:none} }
+</style>
+</head>
+<body>
+<svg id="chart" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid meet" role="img"
+     aria-label="Seven steps in a row: obtain, represent, classify and validate, which are the text classification pipeline of weeks 1 to 4; then analyse, visualise and communicate, which turn the measurement into a study. A dashed arrow carries the validation from step 04 to step 07. Click to step through."></svg>
+<noscript><p style="max-width:34em;margin:2em;font-family:sans-serif">Needs JavaScript: the seven
+steps from a measurement to a study.</p></noscript>
+
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  function el(t, a) { var e = document.createElementNS(NS, t); for (var k in a) if (a[k] != null) e.setAttribute(k, a[k]); return e; }
+  function g(p, a) { var e = el("g", a || {}); p.appendChild(e); return e; }
+  function txt(p, s, a) { var t = el("text", a || {}); t.textContent = s; p.appendChild(t); return t; }
+  var svg = document.getElementById("chart");
+
+  /* measured wrap, re-run when the web font lands */
+  var reflow = [];
+  function layout(t, s, o) {
+    while (t.firstChild) t.removeChild(t.firstChild);
+    var probe = el("tspan", {}); t.appendChild(probe);
+    var words = s.split(/\s+/), lines = [], cur = "";
+    for (var i = 0; i < words.length; i++) {
+      var test = cur ? cur + " " + words[i] : words[i]; probe.textContent = test;
+      var wd = typeof probe.getComputedTextLength === "function" ? probe.getComputedTextLength() : test.length * 5;
+      if (cur && wd > o.width) { lines.push(cur); cur = words[i]; } else cur = test;
+    }
+    if (cur) lines.push(cur);
+    while (t.firstChild) t.removeChild(t.firstChild);
+    lines.forEach(function (ln, j) { var ts = el("tspan", { x: o.x, dy: j ? (o.lh || 12) : 0 }); ts.textContent = ln; t.appendChild(ts); });
+  }
+  function wrap(p, s, o) {
+    var t = el("text", { x: o.x, y: o.y, "class": o.cls || "under", "text-anchor": o.anchor || "middle" });
+    p.appendChild(t); layout(t, s, o); reflow.push(function () { layout(t, s, o); }); return t;
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { reflow.forEach(function (f) { f(); }); });
+
+  var ICON = {
+    obtain:      '<path d="M12 3v11"/><path d="M8 10.5l4 3.5 4-3.5"/><path d="M4 16v2.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V16"/>',
+    represent:   '<rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M3.5 9.5h17M3.5 15.5h17M9.5 3.5v17M15.5 3.5v17"/>',
+    classify:    '<path d="M3 12h5"/><path d="M8 12l4-5h6"/><path d="M8 12l4 5h6"/><path d="M16 5l2 2-2 2"/><path d="M16 15l2 2-2 2"/>',
+    validate:    '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.7" fill="currentColor" stroke="none"/>',
+    /* drawn to the same weight: a regression line through points */
+    analyse:     '<path d="M3 20h18M3 20V4"/><circle cx="8" cy="14" r="1.4"/><circle cx="12" cy="11" r="1.4"/><circle cx="16" cy="9" r="1.4"/><path d="M6 16.5 19 6.5"/>',
+    /* a figure: bars */
+    visualise:   '<path d="M4 20h16"/><rect x="6" y="11" width="3" height="9" rx=".8"/><rect x="11" y="6" width="3" height="14" rx=".8"/><rect x="16" y="14" width="3" height="6" rx=".8"/>',
+    /* a talk: a speech bubble */
+    communicate: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z"/><path d="M8 8.5h8M8 12h5"/>'
+  };
+  function icon(p, name, x, y, size, cls) {
+    var e = el("svg", { x: x, y: y, width: size, height: size, viewBox: "0 0 24 24", "class": "ic " + (cls || ""),
+                        fill: "none", stroke: "currentColor", "stroke-width": "1.75", "stroke-linecap": "round", "stroke-linejoin": "round" });
+    e.innerHTML = ICON[name]; p.appendChild(e); return e;
+  }
+  function head(p, x, y, angle, cls) {
+    var s = 6, q = [[x, y], [x - s * Math.cos(angle - .5), y - s * Math.sin(angle - .5)], [x - s * Math.cos(angle + .5), y - s * Math.sin(angle + .5)]];
+    p.appendChild(el("polygon", { points: q.map(function (a) { return a.join(","); }).join(" "), "class": "arrowhead " + (cls || "") }));
+  }
+  function arrow(p, x1, y1, x2, y2, cls) {
+    p.appendChild(el("line", { x1: x1, y1: y1, x2: x2, y2: y2, "class": "arrow " + (cls || "") }));
+    head(p, x2, y2, Math.atan2(y2 - y1, x2 - x1), cls);
+  }
+
+  /* -- geometry: seven boxes, one row ---------------------------------------- */
+  var STEPS = [
+    { key: "obtain",      name: "Obtain",      under: "your own texts, from a source you can defend" },
+    { key: "represent",   name: "Represent",   under: "counts, an embedding, or nothing at all" },
+    { key: "classify",    name: "Classify",    under: "the one step that changed every week" },
+    { key: "validate",    name: "Validate",    under: "against a subset you hand coded" },
+    { key: "analyse",     name: "Analyse",     under: "the labels become a variable: over time, by outlet, by party" },
+    { key: "visualise",   name: "Visualise",   under: "one figure that carries the finding" },
+    { key: "communicate", name: "Communicate", under: "a talk, a poster, a method section that names its numbers" }
+  ];
+  var BW = 108, BH = 96, GAP = 22, X0 = 56, BY = 128, MID = BY + BH / 2;
+  var layers = { boxes: g(svg, {}), arrows: g(svg, {}), under: g(svg, {}), braces: g(svg, {}), val: g(svg, {}), hud: g(svg, {}) };
+
+  var boxes = STEPS.map(function (s, i) {
+    var x = X0 + i * (BW + GAP), cx = x + BW / 2, study = i >= 4, cls = study ? "study" : "on";
+    var k = g(layers.boxes, { "class": "fade" + (study ? " hid rise" : "") });
+    k.appendChild(el("rect", { "class": "box " + cls, x: x, y: BY, width: BW, height: BH, rx: 6 }));
+    txt(k, "0" + (i + 1), { x: cx, y: BY + 24, "class": "n " + cls });
+    icon(k, s.key, cx - 11, BY + 34, 22, cls);
+    txt(k, s.name, { x: cx, y: BY + 80, "class": "name" });
+    /* the line under the box */
+    var u = g(layers.under, { "class": "fade" + (study ? " hid rise" : "") });
+    wrap(u, s.under, { x: cx, y: BY + BH + 22, width: BW + 10, lh: 12 });
+    /* the arrow into this box from the previous one */
+    var a = null;
+    if (i > 0) { a = g(layers.arrows, { "class": "fade" + (study ? " hid" : "") }); arrow(a, x - GAP + 3, MID, x - 3, MID); }
+    return { g: k, under: u, arrow: a, cx: cx, x: x };
+  });
+
+  /* the hand coded subset under 04, as in the pipeline figure */
+  var gold = g(layers.under, { "class": "fade" });
+  (function () {
+    var cx = boxes[3].cx, y = BY + BH + 44, x = cx - 20;
+    arrow(gold, cx, BY + BH + 30, cx, y - 4);
+    gold.appendChild(el("rect", { "class": "page", x: x, y: y, width: 40, height: 40, rx: 3 }));
+    txt(gold, "✓ ✓ ✗", { x: cx, y: y + 25, "class": "check" });
+    wrap(gold, "hand coded subset", { x: cx, y: y + 54, width: 100, lh: 12 });
+  })();
+
+  /* braces above the row */
+  function brace(p, x1, x2, y, cls, label) {
+    var k = g(p, { "class": "fade hid rise" });
+    k.appendChild(el("path", { "class": "brace " + cls, d: "M " + x1 + " " + (y + 10) + " V " + y + " H " + x2 + " V " + (y + 10) }));
+    txt(k, label, { x: (x1 + x2) / 2, y: y - 9, "class": "bl " + cls });
+    return k;
+  }
+  var braceM = brace(layers.braces, boxes[0].x, boxes[3].x + BW, BY - 28, "m", "THE MEASUREMENT · WEEKS 1 TO 4");
+  var braceS = brace(layers.braces, boxes[0].x, boxes[6].x + BW, BY - 66, "s", "THE STUDY · WEEKS 6 TO 8");
+
+  /* the validation travels with the result: a dashed run from the gold sheet to 07 */
+  var travel = g(layers.val, { "class": "fade hid" });
+  (function () {
+    var y = BY + BH + 108, x1 = boxes[3].cx + 24, x2 = boxes[6].cx;
+    travel.appendChild(el("path", { "class": "arrow val", d: "M " + x1 + " " + (y - 44) + " H " + (x1 + 12) + " V " + y + " H " + x2 + " V " + (BY + BH + 62) }));
+    head(travel, x2, BY + BH + 60, -Math.PI / 2, "val");
+    wrap(travel, "the validation figures travel with the finding: agreement, F1, the confusion matrix — in the talk and on the poster",
+         { x: (x1 + x2) / 2 + 6, y: y + 16, width: 330, lh: 12 });
+  })();
+
+  /* -- scenes ------------------------------------------------------------
+       0. The pipeline: what the four weeks were about.
+       1. 05 Analyse: the labels become a variable.
+       2. 06 Visualise.
+       3. 07 Communicate.
+       4. The study, weeks 6 to 8 — and the validation travels with the result.
+     -------------------------------------------------------------------- */
+  var counter = txt(layers.hud, "", { x: 984, y: 392, "class": "step" });
+  var MAX = 4;
+  function show(n, on, rise) { n.setAttribute("class", "fade" + (rise ? " rise" : "") + (on ? "" : " hid")); }
+  var state = clamp();
+  function clamp() { var v = parseInt((location.hash || "").slice(1), 10); return Math.max(0, Math.min(MAX, isNaN(v) ? 0 : v)); }
+  function render() {
+    boxes.forEach(function (b, i) {
+      var on = i < 4 || state >= i - 3;
+      show(b.g, on, i >= 4); show(b.under, on, i >= 4); if (b.arrow) show(b.arrow, on);
+    });
+    show(braceM, true, true);
+    show(braceS, state >= 4, true);
+    show(travel, state >= 4);
+    counter.textContent = (state + 1) + " / " + (MAX + 1);
+  }
+  function advance() { if (state >= MAX) return; state += 1; render(); }
+  render();
+  window.addEventListener("hashchange", function () { state = clamp(); render(); });
+  document.body.addEventListener("click", advance);
+  document.body.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") { e.preventDefault(); advance(); }
+    if (e.key === "ArrowLeft" && state > 0) { state -= 1; render(); }
+  });
+})();
+</script>
+</body>
+</html>

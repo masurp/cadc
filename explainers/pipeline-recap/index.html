@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The pipeline, four generations later</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../shared/pipeline.css">
+<style>
+  /* The recap lights step 01 and step 04 in week 1's own blue: the two boxes
+     that never changed. Every card below the row carries its era colour
+     inline, because the four of them are on screen together. */
+  :root{ --accent:var(--era1) }
+  .step.faint rect.box{stroke:var(--hair)} .step.faint .name,.step.faint .n{fill:var(--faint)} .step.faint svg{color:var(--faint)}
+  .cardg.dim{opacity:.32}
+</style>
+</head>
+<!-- ===========================================================================
+  WEEK 6 — the recap. The same row as weeks 1 to 4, drawn by shared/pipeline.js
+  at the same coordinates, and the four things the course put under it, one per
+  click, in the order the weeks did:
+
+      week 2   a word list you wrote              → feeds 03
+      week 3   texts you coded + an algorithm     → feeds 03
+      week 3   a model somebody else pre-trained  → feeds 02
+      week 4   a prompt                           → feeds 03, and 02 falls away
+
+  The last click dims all four and lights 01 and 04: the two steps that no
+  generation touched. That is the whole argument of the recap, and it is also
+  the shape of the group project (obtain your own texts; validate against your
+  own hand coded subset).
+
+  This variant is the week 1 explainer's last screen, taken one card at a time,
+  with each card wired to the socket it actually fed. Cards sit at the same
+  positions as week 1's preview so the two figures are the same picture.
+=========================================================================== -->
+<body>
+<svg id="chart" viewBox="-8 -10 996 440" preserveAspectRatio="xMidYMid meet" role="img"
+     aria-label="The text classification pipeline with the four things that fed it over the course: a dictionary, labelled texts with an algorithm, a pre-trained model, and a prompt; finally steps 01 and 04 highlighted as the two that never changed. Click to step through."></svg>
+<noscript><p style="max-width:34em;margin:2em;font-family:sans-serif">Needs JavaScript: the text
+classification pipeline and the four generations of method that fed it.</p></noscript>
+
+<script src="../shared/pipeline.js"></script>
+<script>
+(function () {
+  "use strict";
+  var P = CADCPipeline.build({
+    matrix: { kind: "counts", label: "texts × words" },
+    loopLabel: "if the labels are not good enough: change the model, or go further back"
+  });
+  var G = P.G, S = P.layer.slot;
+
+  /* -- the four cards, at week 1's positions --------------------------------- */
+  var FEEDS = [
+    { wk: "WEEK 2", col: "var(--era2)", ic: "book",    t: "A dictionary",          s: "a word list you wrote yourself",                to: 2, via: 240 },
+    { wk: "WEEK 3", col: "var(--era3)", ic: "weights", t: "Labels + an algorithm", s: "the weights are learned from texts you coded",  to: 2, via: 240 },
+    { wk: "WEEK 3", col: "var(--era4)", ic: "space",   t: "A pre-trained model",   s: "changes step 02, not the classifier",           to: 1, via: 254 },
+    { wk: "WEEK 4", col: "var(--era5)", ic: "spark",   t: "A prompt",              s: "no training at all, and step 02 falls away",    to: 2, via: 240 }
+  ];
+  var w = 194, gap = 16, y = 282, h = 84, x0 = 22;
+
+  function paint(node, col) {   /* one card, its connector and its icon in the era colour */
+    node.querySelectorAll(".arrow").forEach(function (a) { a.style.stroke = col; });
+    node.querySelectorAll(".arrowhead").forEach(function (a) { a.style.fill = col; });
+    node.querySelectorAll("rect.chip").forEach(function (c) { c.setAttribute("fill", col); });
+    node.querySelectorAll("svg.ic").forEach(function (i) { i.style.color = col; });
+  }
+
+  var cards = FEEDS.map(function (f, i) {
+    var x = x0 + i * (w + gap), mid = x + w / 2, k = P.g(S, {});
+    var card = P.card(k, { x: x, y: y, w: w, h: h, icon: f.ic, chip: f.wk, chipW: 46, title: f.t, sub: f.s });
+    card.appendChild(P.el("rect", { x: x, y: y, width: 4, height: h, rx: 2, fill: f.col }));
+    /* the connector, up from the card and into the socket under the step it fed */
+    var sock = G.CX[f.to];
+    P.elbow(k, [[mid, y - 4], [mid, f.via], [sock, f.via], [sock, G.BY + G.BH + 4]], "feed flow");
+    paint(k, f.col);
+    P.show(k, false, true);
+    return { g: k, card: card, feed: f };
+  });
+
+  var note = P.g(S, {});
+  P.wrap(note, "01 and 04 never changed: your own texts in, your own hand coded subset at the end",
+         { x: 500, y: 386, width: 560, lh: 13, "class": "lbl", anchor: "middle" });
+  P.show(note, false, true);
+
+  /* -- scenes ------------------------------------------------------------
+       0. Week 1: the row, complete.
+       1. Week 2: a dictionary feeds 03.
+       2. Week 3: labels and an algorithm feed 03.
+       3. Week 3: a pre-trained model feeds 02.
+       4. Week 4: a prompt feeds 03; 02 falls away.
+       5. All four dimmed; 01 and 04 lit — the two that never changed.
+     -------------------------------------------------------------------- */
+  var SCENES = 6;
+  CADCPipeline.run(P, SCENES, function (s) {
+    var all = s >= 1;
+    P.show(P.art.docs, true); P.show(P.art.lab, true); P.show(P.art.gold, true); P.show(P.fb, true);
+    P.show(P.art.mat, s !== 4);
+    cards.forEach(function (c, i) {
+      var on = s >= i + 1;
+      P.show(c.g, on, true);
+      c.card.setAttribute("class", "cardg" + (s === 5 ? " dim" : ""));
+      c.g.querySelectorAll(".arrow, .arrowhead").forEach(function (a) { a.style.opacity = (s === 5) ? .25 : (on && s === i + 1) ? 1 : .55; });
+    });
+    if (s === 5)      P.setSteps(["on accent", "faint", "faint", "on accent"]);
+    else if (s === 4) P.setSteps(["", "off", "on", ""]);
+    else if (s === 3) P.setSteps(["", "on", "", ""]);
+    else if (s >= 1)  P.setSteps(["", "", "on", ""]);
+    else              P.setSteps(["", "", "", ""]);
+    /* the step that lights borrows the card's colour */
+    var hot = s >= 1 && s <= 4 ? FEEDS[s - 1] : null;
+    P.step.forEach(function (st, i) { st.style.setProperty("--accent", hot && i === hot.to ? hot.col : "var(--era1)"); });
+    P.show(note, s === 5, true);
+  });
+})();
+</script>
+</body>
+</html>

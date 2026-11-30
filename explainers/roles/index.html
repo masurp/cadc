@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your role in the future</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../shared/net3d.css">
+<style>
+  /* ==========================================================================
+     Week 6, the last figure of the course (2026-11-30). Five screens.
+
+     The study as eight steps: the question, then the seven steps of the
+     "study" explainer (obtain, represent, classify, validate, analyse,
+     visualise, communicate). Under every step a marker says who does it.
+       0  the course as it was: a person under every step
+       1  six markers move to the agent lane: what can be delegated
+       2  two stay and grow: Orchestrate (the question) and Validate (step 04)
+       3  what both roles need: one line per teaching week
+       4  the closing sentence
+
+     Nothing here is data. It is a schematic of an argument: which steps an
+     agent can carry out, and which two a person keeps. "Can be delegated" is
+     the lecturer's judgement, and the note under the agent lane repeats the
+     caveat of the agent slides (errors add up over a run).
+
+     #N opens at step N. Forward and back: shared/stepnav.js. No caption band:
+     narration is in the speaker notes.
+     ========================================================================== */
+  .stage{width:min(100%, calc(100vh * 1000 / 480)); aspect-ratio:1000/480}
+  .fx{transition:opacity .7s ease}
+  .mv{transition:transform .9s cubic-bezier(.45,.05,.25,1)}
+  .noanim .fx,.noanim .mv,.noanim .tile rect,.noanim .tile,.noanim .dot{transition:none !important}
+  .head{font-size:15px; fill:var(--ink-3); font-weight:500}
+  .close{font-size:21px; fill:var(--ink); font-weight:600; letter-spacing:-.01em}
+  .tile rect{fill:rgba(255,255,255,.04); stroke:var(--faint); stroke-width:1; transition:stroke .7s ease, fill .7s ease}
+  .tile{color:var(--ink-3); transition:color .7s ease, opacity .7s ease}
+  .tile.on rect{stroke:var(--accent); fill:rgba(79,192,141,.12)}
+  .tile.on{color:var(--accent)}
+  .tile.off{opacity:.55}
+  .num{font-size:9px; font-weight:700; letter-spacing:.1em; fill:var(--muted); text-anchor:middle}
+  .name{font-size:11.5px; font-weight:600; fill:var(--ink-2); text-anchor:middle}
+  .lane{font-size:9.5px; font-weight:700; letter-spacing:.12em; fill:var(--muted)}
+  .rule{stroke:var(--faint); stroke-width:1; stroke-dasharray:2 5}
+  .dot{transition:fill .7s ease, r .7s ease}
+  .dot.you{fill:var(--accent)} .dot.agent{fill:var(--amber)}
+  .glyph{fill:none; stroke:#10243a; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+  .role{font-size:14px; font-weight:700; letter-spacing:.1em; fill:var(--accent)}
+  .rolet{font-size:11.5px; fill:var(--ink-2)}
+  .note{font-size:10.5px; fill:var(--muted)}
+  .kick{font-size:9.5px; font-weight:700; letter-spacing:.12em; fill:var(--muted)}
+  .wk{font-size:9.5px; font-weight:700; letter-spacing:.1em}
+  .wkt{font-size:11px; fill:var(--ink-2)}
+  .link{stroke:var(--accent); stroke-width:1; opacity:.55}
+</style>
+</head>
+<body>
+<div class="stage">
+  <svg id="o" viewBox="0 0 1000 480" preserveAspectRatio="xMidYMid meet" role="img"
+       aria-label="A study as eight steps, from the question to communicating the result. At first a person does every step. Then six steps move to an agent. Two stay with a person: orchestrating, which is deciding what to study, and validating, which is checking that the result is right. Click to step through.">
+    <g id="scene"></g>
+    <g id="hud"></g>
+  </svg>
+</div>
+<noscript><p style="max-width:34em;margin:2em;font-family:sans-serif;color:#fff">Needs JavaScript: which steps of a
+study an agent can carry out, and which two a person keeps.</p></noscript>
+
+<script src="../shared/stepnav.js"></script>
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  function el(t, a, parent) { var e = document.createElementNS(NS, t); for (var k in a) if (a[k] != null) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; }
+  function $(id) { return document.getElementById(id); }
+  var svg = $("o"), scene = $("scene");
+
+  var ICON = {
+    ask:         '<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.6a2.6 2.6 0 1 1 3.9 2.2c-.9.5-1.4 1-1.4 2"/><circle cx="12" cy="16.6" r=".6" fill="currentColor" stroke="none"/>',
+    obtain:      '<path d="M12 3v11"/><path d="M8 10.5l4 3.5 4-3.5"/><path d="M4 16v2.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V16"/>',
+    represent:   '<rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M3.5 9.5h17M3.5 15.5h17M9.5 3.5v17M15.5 3.5v17"/>',
+    classify:    '<path d="M3 12h5"/><path d="M8 12l4-5h6"/><path d="M8 12l4 5h6"/><path d="M16 5l2 2-2 2"/><path d="M16 15l2 2-2 2"/>',
+    validate:    '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.7" fill="currentColor" stroke="none"/>',
+    analyse:     '<path d="M3 20h18M3 20V4"/><circle cx="8" cy="14" r="1.4"/><circle cx="12" cy="11" r="1.4"/><circle cx="16" cy="9" r="1.4"/><path d="M6 16.5 19 6.5"/>',
+    visualise:   '<path d="M4 20h16"/><rect x="6" y="11" width="3" height="9" rx=".8"/><rect x="11" y="6" width="3" height="14" rx=".8"/><rect x="16" y="14" width="3" height="6" rx=".8"/>',
+    communicate: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z"/><path d="M8 8.5h8M8 12h5"/>'
+  };
+  var STEPS = [
+    { k: "ask", n: "", name: "Question", keep: true },
+    { k: "obtain", n: "01", name: "Obtain" }, { k: "represent", n: "02", name: "Represent" },
+    { k: "classify", n: "03", name: "Classify" }, { k: "validate", n: "04", name: "Validate", keep: true },
+    { k: "analyse", n: "05", name: "Analyse" }, { k: "visualise", n: "06", name: "Visualise" },
+    { k: "communicate", n: "07", name: "Communicate" }
+  ];
+  var X = function (i) { return 108 + i * 112; };
+  var TY = 104, YOU = 256, AGENT = 330;
+  var HEAD = ["Four weeks: you did every step by hand", "What can be delegated", "What stays with a person", "Why you wrote the code yourself", ""];
+  var WEEKS = [
+    { c: "#4aa8dc", w: "WEEK 1", t: "You counted words and saw where counting misleads." },
+    { c: "#5fb8c8", w: "WEEK 2", t: "You coded a gold standard and scored a word list against it." },
+    { c: "#4fc08d", w: "WEEK 3", t: "You trained a classifier and saw what accuracy hides." },
+    { c: "#e07a52", w: "WEEK 4", t: "You wrote a codebook as a prompt and saw the answers change." }
+  ];
+
+  function wrap(t, s, x, width, lh) {
+    var words = s.split(" "), cur = "", line = el("tspan", { x: x, dy: 0 }, t);
+    words.forEach(function (w) {
+      var test = cur ? cur + " " + w : w; line.textContent = test;
+      var wd = typeof line.getComputedTextLength === "function" ? line.getComputedTextLength() : test.length * 6;
+      if (cur && wd > width) { line.textContent = cur; cur = w; line = el("tspan", { x: x, dy: lh }, t); line.textContent = w; }
+      else cur = test;
+    });
+  }
+  function text(s, a, parent) { var t = el("text", a, parent || scene); if (s != null) t.textContent = s; return t; }
+  function show(e, on) { e.style.opacity = on ? 1 : 0; }
+
+  var R = {};   /* handles */
+  function build() {
+    while (scene.firstChild) scene.removeChild(scene.firstChild);
+    R = { tiles: [], marks: [], heads: [] };
+    HEAD.forEach(function (h, i) { var t = text(h, { x: 60, y: 50, "class": "head fx" }); R.heads[i] = t; });
+    R.close = el("g", { "class": "fx" }, scene);
+    text("You wrote every step yourself once.", { x: 60, y: 42, "class": "close" }, R.close);
+    text("That is what lets you direct this work and judge its result.", { x: 60, y: 70, "class": "close" }, R.close);
+
+    /* the steps */
+    STEPS.forEach(function (s, i) {
+      var g = el("g", { "class": "tile" }, scene), x = X(i);
+      el("rect", { x: x - 27, y: TY, width: 54, height: 54, rx: 9 }, g);
+      var ic = el("g", { transform: "translate(" + (x - 15) + "," + (TY + 12) + ") scale(1.25)", fill: "none", stroke: "currentColor", "stroke-width": 1.6, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+      ic.innerHTML = ICON[s.k];
+      if (s.n) text(s.n, { x: x, y: TY + 72, "class": "num" }, g);
+      text(s.name, { x: x, y: TY + (s.n ? 87 : 80), "class": "name" }, g);
+      if (i < STEPS.length - 1) el("path", { d: "M" + (x + 36) + " " + (TY + 27) + "h30m-6 -5l6 5l-6 5", fill: "none", stroke: "var(--faint)", "stroke-width": 1.2, "stroke-linecap": "round", "stroke-linejoin": "round" }, scene);
+      R.tiles[i] = g;
+    });
+
+    /* the two lanes */
+    text("A PERSON", { x: 60, y: YOU - 26, "class": "lane" });
+    el("line", { x1: 60, x2: 940, y1: YOU, y2: YOU, "class": "rule" }, scene);
+    R.agentLane = el("g", { "class": "fx" }, scene);
+    text("AN AGENT", { x: 60, y: AGENT - 26, "class": "lane" }, R.agentLane);
+    el("line", { x1: 60, x2: 940, y1: AGENT, y2: AGENT, "class": "rule" }, R.agentLane);
+    text("a language model in a loop with tools · every step can go wrong, and errors add up over a run", { x: 60, y: AGENT + 34, "class": "note" }, R.agentLane);
+
+    /* role texts, in the free stretch of the person lane */
+    R.roles = el("g", { "class": "fx" }, scene);
+    text("ORCHESTRATE", { x: X(0) + 34, y: YOU - 6, "class": "role" }, R.roles);
+    wrap(text(null, { x: X(0) + 34, y: YOU + 12, "class": "rolet" }, R.roles), "Decide what to study: the question, the construct, the codebook, the source.", X(0) + 34, 330, 15);
+    text("VALIDATE", { x: X(4) + 34, y: YOU - 6, "class": "role" }, R.roles);
+    wrap(text(null, { x: X(4) + 34, y: YOU + 12, "class": "rolet" }, R.roles), "Check that it is right: read a sample yourself and compare it with the result.", X(4) + 34, 300, 15);
+
+    /* the markers */
+    STEPS.forEach(function (s, i) {
+      var g = el("g", { "class": "mv" }, scene);
+      var c = el("circle", { r: 13, "class": "dot you" }, g);
+      var you = el("g", { "class": "glyph fx" }, g);
+      el("circle", { cx: 0, cy: -3.5, r: 3.2 }, you); el("path", { d: "M-6 7.5c.6-3.6 2.8-5.2 6-5.2s5.4 1.6 6 5.2" }, you);
+      var ag = el("g", { "class": "glyph fx" }, g);
+      el("path", { d: "M5.8 -1.5a6 6 0 1 0 .2 3.2" }, ag); el("path", { d: "M6.6 -5.6v4.3h-4.3" }, ag);
+      R.marks[i] = { g: g, c: c, you: you, ag: ag };
+    });
+
+    /* what both roles need */
+    R.weeks = el("g", { "class": "fx" }, scene);
+    text("BOTH ROLES NEED SOMEBODY WHO KNOWS WHAT HAPPENS INSIDE EACH STEP", { x: 60, y: 398, "class": "kick" }, R.weeks);
+    WEEKS.forEach(function (w, i) {
+      var x = 60 + i * 224;
+      el("rect", { x: x, y: 410, width: 3, height: 44, rx: 1.5, fill: w.c }, R.weeks);
+      text(w.w, { x: x + 11, y: 420, "class": "wk", fill: w.c }, R.weeks);
+      wrap(text(null, { x: x + 11, y: 436, "class": "wkt" }, R.weeks), w.t, x + 11, 196, 14);
+    });
+  }
+
+  var state = 0;
+  function apply() {
+    R.heads.forEach(function (h, i) { show(h, i === state && state < 4); });
+    show(R.close, state === 4);
+    show(R.agentLane, state >= 1);
+    show(R.roles, state >= 2);
+    show(R.weeks, state >= 3);
+    STEPS.forEach(function (s, i) {
+      var m = R.marks[i], away = state >= 1 && !s.keep, big = state >= 2 && s.keep;
+      m.g.style.transform = "translate(" + X(i) + "px," + (away ? AGENT : YOU) + "px) scale(" + (big ? 1.45 : 1) + ")";
+      m.c.setAttribute("class", "dot " + (away ? "agent" : "you"));
+      show(m.you, !away); show(m.ag, away);
+      R.tiles[i].setAttribute("class", "tile" + (state >= 2 ? (s.keep ? " on" : " off") : ""));
+    });
+  }
+  function jump(n, animate) {
+    state = n;
+    if (!animate) { svg.classList.add("noanim"); apply(); void svg.getBoundingClientRect(); svg.classList.remove("noanim"); }
+    else apply();
+  }
+  build();
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  CADCStepNav.attach({ max: 4, hud: $("hud"), x: 984, y: 474,
+    go: function (n, from) { jump(n, n === from + 1 && !reduced); } });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { build(); jump(state, false); });
+})();
+</script>
+</body>
+</html>

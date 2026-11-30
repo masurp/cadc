@@ -26,6 +26,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -45,9 +80,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-c3971e29faa8a6ea69faeb8860c20087.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-834d1ff7c5197f9afc03a1a015278663.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-c3971e29faa8a6ea69faeb8860c20087.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-eb8f21f3969e0fe8a31df7ac806766f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-64483e1afc903bb0d48794ecfbd4b7f3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-eb8f21f3969e0fe8a31df7ac806766f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -337,7 +372,7 @@ ul.task-list li input[type="checkbox"] {
     <h3>Get the data</h3>
     <p>Monday's lecture puts the four weeks back together as one pipeline and
     covers which data you can obtain in 2026. Then you form groups, pick a
-    question, and go and get data. The one hard rule of week 6: by Thursday you
+    question, and go and get data. The one hard rule of week 6: by Sunday you
     have the data in a file you can open. A plan to obtain it does not count.</p>
     <ul>
       <li><strong>Due end of week 6: the data-access plan.</strong> One page: source, how you get it, legal basis, what you will have in hand, and your fallback if it falls over.</li>
@@ -362,8 +397,8 @@ ul.task-list li input[type="checkbox"] {
   <div>
     <div class="cadc-stage__meta">The mini conference</div>
     <h3>Present your study</h3>
-    <p>A conference in miniature: a ten-minute talk per group plus five minutes of
-    questions, and a poster gallery over the break. You present what you found,
+    <p>A conference in miniature: a five-minute talk per group, and a poster gallery over the break,
+    where you answer questions at your poster. You present what you found,
     what you could not find out, and which number you would put in a paper. Both
     the talk and the poster need a validation section and are in English, and
     everyone attends the whole session: you are the audience too.</p>
@@ -463,15 +498,15 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="odd">
 <td><strong>Data donation</strong></td>
-<td>possible, plan it in week 6</td>
-<td>participants donate their own GDPR data export</td>
-<td>Needs ethics approval and real recruitment. Only viable if you commit on day one.</td>
+<td>not in this course</td>
+<td></td>
+<td>It is research with participants and needs ethics approval, which a course project cannot apply for.</td>
 </tr>
 <tr class="even">
-<td><strong>Browser capture</strong></td>
-<td>possible, ask first</td>
-<td>4CAT and Zeeschuimer</td>
-<td>Needs a 4CAT instance and consent from whoever scrolls. Discuss with your supervisor.</td>
+<td><strong>Surveys, interviews, browser capture of other people’s feeds</strong></td>
+<td>not in this course</td>
+<td></td>
+<td>The same reason: anything with participants needs ethics approval.</td>
 </tr>
 <tr class="odd">
 <td><strong>X/Twitter, Reddit</strong></td>
@@ -500,6 +535,47 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <div class="cadc-block">
 <div class="cadc-section-label">
+<p>TWO WAYS TO START</p>
+</div>
+<div class="cadc-cards cadc-cards--2">
+<section id="posts-from-bluesky" class="level3 cadc-card">
+<h3 data-anchor-id="posts-from-bluesky">Posts from Bluesky</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(atrrr)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># once: log in with an app password</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">auth</span>(<span class="st">"yourhandle.bsky.social"</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># public posts that match a query</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>posts <span class="ot">&lt;-</span> <span class="fu">search_post</span>(<span class="st">"klimaat"</span>, <span class="at">limit =</span> <span class="dv">2000</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>posts <span class="sc">|&gt;</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(uri, author_handle, indexed_at, text) <span class="sc">|&gt;</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">day =</span> <span class="fu">as_date</span>(indexed_at)) <span class="sc">|&gt;</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(day)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The result is a data frame with one post per row, as in the week 1 labs. Replace the handle with a pseudonym when you save the file, because a public post is still personal data.</p>
+</section>
+<section id="news-articles" class="level3 cadc-card">
+<h3 data-anchor-id="news-articles">News articles</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(paperboy)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Media Cloud (search.mediacloud.org) exports the URLs</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># that match a query, a date range and a set of outlets</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>urls <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/mediacloud_export.csv"</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># paperboy downloads and parses the articles</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>corp <span class="ot">&lt;-</span> <span class="fu">pb_deliver</span>(urls<span class="sc">$</span>url)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>corp <span class="sc">|&gt;</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(domain, datetime, headline, text) <span class="sc">|&gt;</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(text))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Media Cloud finds the articles and <code>paperboy</code> fetches them. Some outlets cannot be parsed. Report how many articles you got per outlet, and treat the missing outlets as part of your sampling.</p>
+</section>
+</div>
+</div>
+<div class="cadc-block">
+<div class="cadc-section-label">
 <p>BEFORE YOU COLLECT ANYTHING</p>
 </div>
 <div class="cadc-cards cadc-cards--3">
@@ -514,16 +590,16 @@ ul.task-list li input[type="checkbox"] {
 
   <div class="cadc-card" style="--cadc-accent:var(--cadc-era-4)">
     <div class="cadc-card__label">Ethics</div>
-    <h3>Does it need review?</h3>
+    <h3>No participants</h3>
     <p>Anything involving participants (data donation, interviews, surveys)
-    needs ethics approval before you start. Public, aggregate, non-sensitive text
-    usually does not. If you are unsure, ask rather than guess.</p>
+    needs ethics approval, and a course project cannot apply for it. You work
+    with data that exist already. If you are unsure, ask rather than guess.</p>
   </div>
 
   <div class="cadc-card" style="--cadc-accent:var(--cadc-era-4)">
     <div class="cadc-card__label">Hygiene</div>
     <h3>What never goes in the repo</h3>
-    <p>API keys, tokens, raw personal data, and anything a participant gave you.
+    <p>API keys, tokens and raw personal data.
     Keys go in an environment variable; raw data stays local; the repo holds code
     and a script that fetches. This is graded.</p>
   </div>
@@ -594,14 +670,27 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="odd">
 <td>Presentation &amp; poster</td>
-<td>A clear ten-minute talk, a poster that is legible from two metres, and answers that hold up under questioning</td>
+<td>A clear five-minute talk, a poster that is legible from two metres, and answers that hold up under questioning</td>
 <td>10%</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="cadc-caption">
-<p><strong>Draft rubric:</strong> the criteria are fixed, the weights may still move. One grade per group; individual adjustment only where a group reports a genuine imbalance to their supervisor <strong>before</strong> week 8. AI use follows the same rules as everywhere else: see <a href="./ai.html">AI use</a>. Posters from previous cohorts will be linked here before week 6.</p>
+<p><strong>Draft rubric:</strong> the criteria are fixed, the weights may still move. One grade per group; individual adjustment only where a group reports a genuine imbalance to their supervisor <strong>before</strong> week 8. AI use follows the same rules as everywhere else: see <a href="./ai.html">AI use</a>.</p>
+</div>
+</div>
+<div class="cadc-block">
+<div class="cadc-section-label">
+<p>POSTERS FROM EARLIER COHORTS</p>
+</div>
+<div class="cadc-posters cadc-posters--row">
+  <a href="slides/img/posters/poster1.png" style="--r:1.347"><img src="slides/img/posters/poster1.png" alt="Poster of an earlier cohort: emotions about the corona vaccines in tweets from the United Kingdom in 2021"></a>
+  <a href="slides/img/posters/poster2.png" style="--r:.767"><img src="slides/img/posters/poster2.png" alt="Poster of an earlier cohort: emotions in tweets after the attack on Peter R. de Vries"></a>
+  <a href="slides/img/posters/poster3.png" style="--r:.742"><img src="slides/img/posters/poster3.png" alt="Poster of an earlier cohort: has music become more negative over seventy years"></a>
+</div>
+<div class="cadc-caption">
+<p>Look at how these posters arrange the question, the main figure and the validation, and use the structure for your own.</p>
 </div>
 </div>
 </div>

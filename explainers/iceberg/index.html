@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The iceberg</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../shared/net3d.css">
+<style>
+  /* ==========================================================================
+     Week 6 lecture explainer, for the dark band. It opens the outlook: what
+     the course did is the tip of an iceberg (classifying short texts into a
+     few classes and checking the labels against a hand-coded sample), and
+     under the waterline sits the rest of the field, in five groups that
+     arrive one per click. The last click lights the three places today's
+     lecture visits.
+
+     THE LAYOUT IS A METAPHOR, NOT DATA. The sizes of the tip and of the mass
+     below, and where a group sits in it, measure nothing. The lists are a
+     selection, not a taxonomy of the field.
+
+     Forward and back: explainers/shared/stepnav.js; #N opens at step N. No
+     caption band: the narration is in the slide's speaker notes. All text is
+     laid out from measured widths and laid out again when the web font lands.
+     ========================================================================== */
+  .sea{fill:rgba(74,168,220,.07)}
+  .water{stroke:var(--pos); stroke-width:1.2; opacity:.7}
+  .waterl{font-size:8.5px; fill:var(--muted); letter-spacing:.14em}
+  .tip{fill:#e4edf5; stroke:#ffffff; stroke-width:1; stroke-linejoin:round}
+  .tipf{fill:rgba(16,36,58,.13)}
+  .mass{fill:rgba(190,220,240,.10); stroke:rgba(190,220,240,.38); stroke-width:1.1; stroke-linejoin:round;
+        transition:fill .6s ease, stroke .6s ease}
+  .mass.dim{fill:rgba(190,220,240,.05); stroke:rgba(190,220,240,.22)}
+  .facet{fill:none; stroke:rgba(190,220,240,.13); stroke-width:1}
+  .head{font-size:10px; font-weight:700; letter-spacing:.09em; fill:var(--pos)}
+  .head.sky{fill:var(--ink-3)}
+  .item{font-size:12px; fill:var(--ink-2); transition:fill .45s ease, opacity .45s ease}
+  .dot{fill:var(--faint); transition:fill .45s ease, opacity .45s ease}
+  .skyt{font-size:12px; fill:var(--ink-2)}
+  .grp .head{transition:opacity .45s ease}
+  .pick .grp .head{opacity:.5}
+  .pick .item{opacity:.3}
+  .pick .dot{opacity:.3}
+  .pick .item.today{opacity:1; fill:var(--amber); font-weight:700}
+  .pick .dot.today{opacity:1; fill:var(--amber)}
+  .legend{font-size:10px; font-weight:700; letter-spacing:.09em; fill:var(--amber)}
+  .legdot{fill:var(--amber)}
+  .rise{transition:opacity .5s ease, transform .5s cubic-bezier(.22,.9,.3,1)}
+  .hid.rise{transform:translateY(8px)}
+  @media (prefers-reduced-motion: reduce){ .rise,.fade,.item,.dot,.mass{transition:none} .hid.rise{transform:none} }
+</style>
+</head>
+<body>
+<div class="stage">
+  <svg id="o" viewBox="0 0 1000 440" preserveAspectRatio="xMidYMid meet" role="img"
+       aria-label="An iceberg. The small tip above the water is what this course did: classifying short texts into a few classes and checking the labels against a hand-coded sample, with a word list, a classifier, embeddings and a language model. Below the waterline, in the much larger mass, five groups appear one per click: other tasks, other material, other ways to use a model, from a label to a finding, and around the method. The last click lights the items of today's lecture: images and video, agents, and the costs around the method.">
+    <g id="sea"></g>
+    <g id="berg"></g>
+    <g id="sky"></g>
+    <g id="groups"></g>
+    <g id="legend" class="fade hid"></g>
+    <g id="hud"></g>
+  </svg>
+</div>
+<noscript><p style="max-width:34em;margin:2em;font-family:sans-serif;color:#fff">Needs JavaScript: what
+the course covered as the tip of an iceberg, and the rest of the field below the waterline.</p></noscript>
+
+<script src="../shared/stepnav.js"></script>
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  function el(t, a) { var e = document.createElementNS(NS, t); for (var k in a) if (a[k] != null) e.setAttribute(k, a[k]); return e; }
+  function txt(p, s, a) { var t = el("text", a || {}); t.textContent = s; p.appendChild(t); return t; }
+  function g(p, a) { var e = el("g", a || {}); p.appendChild(e); return e; }
+  function $(id) { return document.getElementById(id); }
+  function pts(a) { return a.map(function (p) { return p.join(","); }).join(" "); }
+
+  /* -- measured wrap, re-run when the web font lands ----------------------- */
+  var reflow = [];
+  function measure(node, s, px) {
+    node.textContent = s;
+    return typeof node.getComputedTextLength === "function" ? node.getComputedTextLength() : s.length * px * .5;
+  }
+  /* lays s out in t from (o.x, o.y), returns the number of lines */
+  function layout(t, s, o) {
+    while (t.firstChild) t.removeChild(t.firstChild);
+    var probe = el("tspan", {}); t.appendChild(probe);
+    var words = s.split(/\s+/), lines = [], cur = "";
+    for (var i = 0; i < words.length; i++) {
+      var test = cur ? cur + " " + words[i] : words[i];
+      if (cur && measure(probe, test, o.px || 12) > o.width) { lines.push(cur); cur = words[i]; } else cur = test;
+    }
+    if (cur) lines.push(cur);
+    while (t.firstChild) t.removeChild(t.firstChild);
+    lines.forEach(function (ln, j) { var ts = el("tspan", { x: o.x, dy: j ? o.lh : 0 }); ts.textContent = ln; t.appendChild(ts); });
+    return lines.length;
+  }
+
+  /* -- geometry ------------------------------------------------------------ */
+  var WL = 118;                                     /* the waterline */
+  var TIP  = [[500, 16], [546, 50], [570, 58], [612, WL], [392, WL], [430, 72], [460, 62]];
+  var MASS = [[330, WL], [680, WL], [812, 146], [922, 212], [946, 292], [868, 366], [706, 418], [522, 434],
+              [326, 422], [160, 372], [62, 300], [54, 224], [166, 156]];
+
+  var sea = $("sea"), berg = $("berg");
+  sea.appendChild(el("rect", { "class": "sea", x: 0, y: WL, width: 1000, height: 440 - WL }));
+  var mass = el("polygon", { "class": "mass dim", points: pts(MASS) }); berg.appendChild(mass);
+  /* a few facets, so the mass reads as ice and not as a blob */
+  ["M 330 118 L 250 270 L 160 372", "M 250 270 L 54 224", "M 680 118 L 770 262 L 868 366",
+   "M 770 262 L 946 292", "M 250 270 L 522 434 L 770 262"].forEach(function (d) {
+    berg.appendChild(el("path", { "class": "facet", d: d }));
+  });
+  berg.appendChild(el("polygon", { "class": "tip", points: pts(TIP) }));
+  berg.appendChild(el("polygon", { "class": "tipf", points: pts([[500, 16], [546, 50], [570, 58], [612, WL], [520, WL], [505, 66]]) }));
+  sea.appendChild(el("line", { "class": "water", x1: 0, y1: WL, x2: 1000, y2: WL }));
+  txt(sea, "WATERLINE", { x: 16, y: WL - 7, "class": "waterl" });
+
+  /* -- the tip: what the course did, in the sky on either side ---------------- */
+  var sky = $("sky");
+  function skyBlock(head, body, x, anchor, width) {
+    var h = txt(sky, head, { x: x, y: 50, "class": "head sky", "text-anchor": anchor });
+    var t = el("text", { x: x, y: 68, "class": "skyt", "text-anchor": anchor }); sky.appendChild(t);
+    var o = { x: x, y: 68, width: width, lh: 15, px: 12 };
+    layout(t, body, o); reflow.push(function () { layout(t, body, o); });
+    return h;
+  }
+  skyBlock("THIS COURSE", "Classify short texts into a few classes, and check the labels against a hand-coded sample.", 372, "end", 300);
+  skyBlock("WITH FOUR METHODS", "word list · classifier · embeddings · language model", 632, "start", 360);
+
+  /* -- the groups under the water ------------------------------------------------
+     x, y: top left of the block (the header's baseline is y); w: wrap width.
+     today: the items the last click lights.                                     */
+  var GROUPS = [
+    { head: "OTHER TASKS", x: 176, y: 176, w: 212,
+      items: ["topic models and clustering", "scaling positions", "extracting names, claims and events", "retrieval and search", "summarising"] },
+    { head: "OTHER MATERIAL", x: 412, y: 176, w: 176,
+      items: ["images", "video", "audio and speech", "networks of accounts", "a hundred languages"], today: [0, 1] },
+    { head: "OTHER WAYS TO USE A MODEL", x: 626, y: 176, w: 190,
+      items: ["fine-tuning", "simulated respondents", "agents"], today: [2] },
+    { head: "FROM A LABEL TO A FINDING", x: 250, y: 314, w: 236,
+      items: ["label error carried into the regression", "causal questions with text", "change over time"] },
+    { head: "AROUND THE METHOD", x: 540, y: 314, w: 220,
+      items: ["data access and law", "energy and water", "the people who label the data", "who owns the models"], today: [1, 2, 3] }
+  ];
+  var LH = 15, GAP = 4, groups = $("groups");
+  var nodes = GROUPS.map(function (gr) {
+    var k = g(groups, { "class": "grp rise hid" });
+    txt(k, gr.head, { x: gr.x, y: gr.y, "class": "head" });
+    var rows = gr.items.map(function (s, i) {
+      var on = gr.today && gr.today.indexOf(i) >= 0;
+      var dot = el("circle", { "class": "dot" + (on ? " today" : ""), cx: gr.x + 3, r: 2 }); k.appendChild(dot);
+      var t = el("text", { x: gr.x + 12, "class": "item" + (on ? " today" : "") }); k.appendChild(t);
+      return { dot: dot, t: t, s: s };
+    });
+    function place() {
+      var y = gr.y + 20;
+      rows.forEach(function (r) {
+        r.t.setAttribute("y", y); r.dot.setAttribute("cy", y - 4);
+        var n = layout(r.t, r.s, { x: gr.x + 12, y: y, width: gr.w - 12, lh: LH - 1, px: 12 });
+        y += LH + GAP + (n - 1) * (LH - 1);
+      });
+    }
+    place(); reflow.push(place);
+    return k;
+  });
+
+  /* the legend of the last click, in the open water at the bottom left */
+  var legend = $("legend");
+  legend.appendChild(el("circle", { "class": "legdot", cx: 20, cy: 424, r: 3 }));
+  txt(legend, "TODAY'S LECTURE", { x: 30, y: 427.5, "class": "legend" });
+
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { reflow.forEach(function (f) { f(); }); });
+
+  /* -- scenes ------------------------------------------------------------
+       0. The tip, the waterline, the mass below dim and unlabelled.
+       1. Other tasks.
+       2. Other material.
+       3. Other ways to use a model.
+       4. From a label to a finding.
+       5. Around the method.
+       6. The items of today's lecture light up; the rest dims.
+     -------------------------------------------------------------------- */
+  function show(n, on) { n.classList.toggle("hid", !on); }
+  function go(state) {
+    nodes.forEach(function (k, i) { show(k, state >= i + 1); });
+    mass.classList.toggle("dim", state < 1);
+    groups.setAttribute("class", state >= 6 ? "pick" : "");
+    show(legend, state >= 6);
+  }
+  CADCStepNav.attach({ max: 6, go: go, hud: $("hud"), x: 980, y: 432 });
+})();
+</script>
+</body>
+</html>

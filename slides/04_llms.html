@@ -100,7 +100,7 @@
     code span.vs { color: #da4453; } /* VerbatimString */
     code span.wa { color: #da4453; } /* Warning */
   </style>
-  <link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-de77b561d141ab25c77586206273ff84.css">
+  <link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-c6f48de721f283808452b605155723d0.css">
   <link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -1555,7 +1555,7 @@ Gorgeous from start to finish. → positive </code></pre>
 </div>
 </div></div>
 <aside class="notes">
-<p>Read it upward. The dictionary’s number counts its silences as errors, which is what it would cost you to use it. The two classifiers are week 3’s regressions, refitted at render on the same split and trained on eight hundred sentences; the language models on none. One marker per model, the free-text reply: on this easy task the three reply formats agree within three points. On the Dutch headlines in the paper’s figure, they do not. The two frontier rows, Claude Haiku 4.5 and Opus 4.6, ran through the Anthropic API with the same prompt as the local models.</p>
+<p>Read it upward. The dictionary’s number counts its silences as errors, which is what it would cost you to use it. The two classifiers are week 3’s regressions, refitted at render on the same split and trained on eight hundred sentences; the language models on none. One marker per model, the free-text reply: on this easy task the three reply formats agree within three points. On the Dutch headlines of the paper at the end of this part, they do not. The two frontier rows, Claude Haiku 4.5 and Opus 4.6, ran through the Anthropic API with the same prompt as the local models.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -1963,7 +1963,7 @@ Five models, three reply formats, every single one. Claude Opus, asked to give i
 <p>Heseltine, M., &amp; Clemm von Hohenberg, B. (2024). Large language models as a substitute for human experts in annotating political text. <em>Research &amp; Politics, 11</em>(1). https://doi.org/10.1177/20531680241236239</p>
 </div>
 <aside class="notes">
-<p>The human baseline is the bridge to the next slide. Heseltine and Clemm von Hohenberg’s verdict depends on the two experts’ own agreement, and the paper on the next slide puts one trained coder and three coders into the figure for the same reason. A caution from Ollion et al.&nbsp;(2024) belongs here too: the early successes cluster on simple, well-known constructs; on the theory-laden categories social scientists actually code, results are poorer. Sentiment in Dutch economic headlines is a middle case.</p>
+<p>The human baseline is the bridge to the next slide. Heseltine and Clemm von Hohenberg’s verdict depends on the two experts’ own agreement, and the paper on the next slide compares its models with one trained coder and three coders for the same reason. A caution from Ollion et al.&nbsp;(2024) belongs here too: the early successes cluster on simple, well-known constructs; on the theory-laden categories social scientists actually code, results are poorer. Sentiment in Dutch economic headlines is a middle case.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -1978,37 +1978,6 @@ Five models, three reply formats, every single one. Claude Opus, asked to give i
 </section>
 <section id="the-row-the-paper-could-not-add-data-284-dutch-headlines-fourteen-models-masur-van-atteveldt-in-prep." class="slide level2" data-background-color="#faf8f4">
 <h2>The row the paper could not add <span class="cadc-data">DATA · 284 DUTCH HEADLINES · FOURTEEN MODELS · MASUR &amp; VAN ATTEVELDT (IN PREP.)</span></h2>
-<div class="columns">
-<div class="column" style="width:62%;">
-<p><img data-src="img/masur-vanatteveldt-fig1.png" alt="Accuracy of fourteen language models on 284 Dutch headlines, in three panels for three reply formats (free text, label only, reason then label), zero-shot as open dots and with six examples as filled dots, with the 2021 benchmarks as dashed lines: the CNN, crowd coding, one trained coder and three coders. Every model in its best format lies right of the CNN; the hosted models and the best open models reach the line of one trained coder." height="452"></p>
-</div><div class="column" style="width:38%;">
-<ul>
-<li>The 2021 comparison, redone with language models: the same 284 headlines, the same expert gold standard, the paper’s codebook in the prompt</li>
-<li>Dashed lines are the 2021 benchmarks: the best classifier, a CNN (.63), crowd coding (.77), one trained coder (.82) and three coders (.88)</li>
-<li>One row per model and one panel per reply format. Open dots without examples, filled dots with six</li>
-</ul>
-</div></div>
-<div class="cadc-ref">
-<p>Masur, P. K., &amp; van Atteveldt, W. (in prep.). Sentiment coding with large language models: Extending the validity comparison of van Atteveldt, van der Velden and Boukes (2021). Figure 1 · van Atteveldt, W., van der Velden, M. A. C. G., &amp; Boukes, M. (2021). The validity of sentiment analysis. <em>Communication Methods and Measures, 15</em>(2), 121–140.</p>
-</div>
-<aside class="notes">
-<p>Weeks 2 and 3 ended on the 2021 table: dictionaries far below, supervised classifiers in between, humans on top. This is the figure from the follow-up paper with Wouter van Atteveldt, which adds the row that did not exist in 2021: fourteen instruction-tuned models, ten open-weight and four hosted, coding the same 284 expert-coded headlines with the paper’s codebook.</p>
-<p>Read it in three moves. First the dashed lines: those are the 2021 methods and the humans, and the CNN at .63 was the best any machine did then. Then one panel: every row sits to the right of the CNN, and the upper rows reach the line of one trained coder. Then across the panels: the same model can move by ten points with the reply format, which is the instrument effect of Part IV on a real gold standard. Open against filled is zero-shot against six examples, and the arrow shows which way the examples pushed. The bars are bootstrap intervals.</p>
-<p>A word on what is not in the figure. This deck’s own runs used a different prompt, and there Llama 3.1 in the bare-label format answered “positive” to 274 of 284 headlines; Lab B can reproduce that. With the paper’s prompt the same model did not collapse, but it called 72 per cent of the headlines neutral and dropped from .70 to .59. A failure like this belongs to the model, the prompt and the format together, which is why the label distribution is always reported.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</section>
-<section id="what-the-paper-finds-data-284-dutch-headlines-masur-van-atteveldt-in-prep." class="slide level2" data-background-color="#faf8f4">
-<h2>What the paper finds <span class="cadc-data">DATA · 284 DUTCH HEADLINES · MASUR &amp; VAN ATTEVELDT (IN PREP.)</span></h2>
 <ul>
 <li>Every model, in its best format, beat every automated method of 2021 without a single coded example. The CNN (.63) was trained on more than 6,000 headlines</li>
 <li>Four models matched one trained coder (.82) without examples. The best, Gemini 3.8 Flash, reached .86; none reached three coders (.88)</li>
@@ -2022,7 +1991,9 @@ Five models, three reply formats, every single one. Claude Opus, asked to give i
 <p>Masur, P. K., &amp; van Atteveldt, W. (in prep.). Sentiment coding with large language models: Extending the validity comparison of van Atteveldt, van der Velden and Boukes (2021).</p>
 </div>
 <aside class="notes">
-<p>Four findings, each with a number from the paper. Stay longest on the third and the fourth. The third is the practical one for a thesis: an open model on a desktop computer, with nothing leaving the building, is within three points of the best hosted model on this task. The fourth is the methodological one: the reply format and the examples are part of the instrument, and their effect differs between models. No model collapsed onto one label, but the format skewed some: Llama 3.1 8B called 72 per cent of the headlines neutral when it could only give a label. The two rules the paper ends on are the ones Lab B asks for: report the reply format as part of the instrument, and always report the distribution of predicted labels.</p>
+<p>Weeks 2 and 3 ended on the 2021 table: dictionaries far below, supervised classifiers in between, humans on top. The follow-up paper with Wouter van Atteveldt adds the row that did not exist in 2021: fourteen instruction-tuned models, ten open-weight and four hosted, coding the same 284 expert-coded headlines with the paper’s codebook, in three reply formats (free text, label only, reason then label), without examples and with six. The paper is in preparation, so the slide gives its findings in words and the figure follows once a preprint is out.</p>
+<p>Start from the 2021 benchmarks: the CNN at .63 was the best any machine did then, crowd coding reached .77, one trained coder .82 and three coders .88. Then the four findings, each with a number from the paper. Stay longest on the last two. The price finding is the practical one for a thesis: an open model on a desktop computer, with nothing leaving the building, is within three points of the best hosted model on this task. The format finding is the methodological one: the reply format and the examples are part of the instrument, and their effect differs between models, which is the instrument effect of Part IV on a real gold standard.</p>
+<p>A word on label distributions. This deck’s own runs used a different prompt, and there Llama 3.1 in the bare-label format answered “positive” to 274 of 284 headlines; Lab B can reproduce that. With the paper’s prompt no model collapsed onto one label, but the same model called 72 per cent of the headlines neutral when it could only give a label and dropped from .70 to .59. A failure like this belongs to the model, the prompt and the format together. The two rules the paper ends on are the ones Lab B asks for: report the reply format as part of the instrument, and always report the distribution of predicted labels.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;

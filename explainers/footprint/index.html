@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The energy ladder</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../shared/light.css">
+<style>
+  /* ==========================================================================
+     Week 6 lecture explainer (deck 5, Outlook). One logarithmic electricity
+     axis from a hundredth of a watt-hour to a thousand terawatt-hours, climbed
+     click by click. It continues deck 4's slide "What a study costs, in euros
+     and in energy" and uses the same constants as the Playground tool
+     (explainers/cost/index.html), so the two agree.
+
+     Steps
+       0  one classification: a 9B model on a laptop, and one hosted prompt
+       1  the week 4 study: 2,000 texts, 12,000 calls; a kettle beside it
+       2  a Dutch household's electricity for a year
+       3  training one model once: Llama 3.1 8B and 405B
+       4  all data centres worldwide, 2024 and 2030; the Netherlands beside it
+       5  a small figure times a large number of uses (arithmetic)
+       6  the choice of model: one task, three models (Luccioni et al., 2024)
+       7  carbon and water: Mistral Large 2's life-cycle analysis
+
+     WHERE EVERY NUMBER COMES FROM (all checked 2026-11-23)
+     - Laptop call, 0.05 Wh: COMPUTED with the cost tool's constants. Qwen 3.5
+       9B on a 16 GB laptop: 75 tokens/s x 0.30 = 22.5 tokens/s, 38 W; one call
+       of the tool's starting study reads 910 tokens and writes 6:
+       6/22.5 + 910/225 = 4.3 s; 38 W x 4.3 s = 0.045 Wh.
+     - Hosted prompt, 0.24 Wh: SELF-REPORTED by the vendor, median Gemini Apps
+       text prompt, full serving stack, not independently verified. Elsworth,
+       C., Huang, K., Patterson, D., Schneider, I., Sedivy, R., Goodman, S.,
+       Townsend, B., Ranganathan, P., Dean, J., Vahdat, A., Gomes, B., &
+       Manyika, J. (2025). Measuring the environmental impact of delivering AI
+       at Google scale. arXiv. https://arxiv.org/abs/2508.15734
+     - LED lamp, 0.25 Wh: ARITHMETIC, 10 W x 90 s.
+     - The study, 0.5 to 4 kWh: COMPUTED / ESTIMATED by the cost tool, as on
+       deck 4's slide. 12,000 calls x 0.045 Wh = 0.55 kWh on the laptop;
+       frontier model (910 x 0.1 + 6) / 1000 x 3.2 Wh = 0.31 Wh a call, 3.7 kWh.
+       The hosted per-token figures are the tool's estimates from the literature.
+     - Kettle, 0.2 kWh: COMPUTED in the cost tool (1.7 L raised 85 K at ~85%).
+     - Dutch household, about 2,500 kWh a year: DERIVED. Homes used 75.5 PJ of
+       electricity in 2024 (= 21.0 TWh), over about 8.4 million households.
+       The same figure the cost tool and deck 4 use. (Net delivery from the
+       grid is lower, about 1,700 kWh, because of solar panels.) Statistics
+       Netherlands (2025, July 10). Electricity consumption of domestic
+       transport nearly doubles. https://www.cbs.nl/en-gb/news/2025/28/electricity-consumption-of-domestic-transport-nearly-doubles
+     - The Netherlands, 113 TWh: MEASURED, 407 PJ of electricity consumed in
+       2024, same CBS release (407 / 3.6 = 113 TWh).
+     - Training Llama 3.1: SELF-REPORTED GPU hours, energy is an UPPER BOUND
+       (hours x 700 W peak, as the card states it). 8B: 1.46 million GPU hours
+       = 1,022 MWh. 405B: 30.84 million GPU hours = 21,588 MWh = 21.6 GWh.
+       Meta. (2024). Llama 3.1 model card. https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/MODEL_CARD.md
+     - Data centres, 415 TWh in 2024 (about 1.5% of global electricity) and
+       945 TWh in 2030 (base case): ESTIMATE and PROJECTION. International
+       Energy Agency. (2025). Energy and AI. https://www.iea.org/reports/energy-and-ai
+     - A billion prompts a day: ARITHMETIC on the vendor's figure, not a
+       measurement of any service. 0.24 Wh x 1e9 x 365 = 87.6 GWh.
+     - One task, three models: MEASURED. Grams of CO2eq per 1,000 queries on
+       sentiment classification: bert-base-multilingual-uncased-sentiment 0.32,
+       Flan-T5-XL 2.66, BLOOMz-7B 4.67 (section 4.2). Mean energy per 1,000
+       inferences (Table 2): text classification 0.002 kWh, text generation
+       0.047 kWh. Luccioni, A. S., Jernite, Y., & Strubell, E. (2024). Power
+       hungry processing: Watts driving the cost of AI deployment? Proceedings
+       of the 2024 ACM Conference on Fairness, Accountability, and Transparency,
+       85-99. https://doi.org/10.1145/3630106.3658542 (text read from
+       https://arxiv.org/abs/2311.16863v3)
+     - Mistral Large 2: SELF-REPORTED life-cycle analysis with Carbone 4 and
+       ADEME, peer reviewed by Resilio and Hubblo. Training and 18 months of
+       use to January 2025: 20.4 kt CO2e, 281,000 m3 of water. One 400-token
+       reply: 1.14 g CO2e, 45 mL of water. Mistral AI. (2025, July). Our
+       contribution to a global environmental standard for AI.
+       https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai
+
+     Click / arrows via ../shared/stepnav.js; #N opens step N. No caption band:
+     the narration is in the slide's speaker notes.
+     ========================================================================== */
+  :root{ --ai:#6f5aa8; --ai-tint:#ece7f5; --cmp:#7a7a70; --mul:#b84a27; }
+  .axis{stroke:var(--ink-3); stroke-width:1.2}
+  .tick{stroke:var(--ink-3); stroke-width:1}
+  .tick.minor{stroke:#c9c5ba}
+  .tickl{font-size:10px; fill:var(--ink-3); text-anchor:middle}
+  .axl{font-size:9px; font-weight:700; letter-spacing:.09em; fill:var(--muted)}
+  .stem{stroke-width:1.1}
+  .stem.ai{stroke:var(--ai)} .stem.cmp{stroke:#b6b2a8; stroke-dasharray:2 3}
+  .dot.ai{fill:var(--ai)} .dot.cmp{fill:var(--paper); stroke:var(--cmp); stroke-width:1.4}
+  .dot.proj{fill:var(--paper); stroke:var(--ai); stroke-width:1.6}
+  .range{stroke:var(--ai); stroke-width:6; stroke-linecap:round}
+  .t{font-size:11.5px; font-weight:700; fill:var(--ink)}
+  .t.cmp{font-weight:500; fill:var(--ink-3)}
+  .v{font-size:15px; font-weight:700; fill:var(--ai)}
+  .v.cmp{font-size:12.5px; fill:var(--ink-3)}
+  .v.mul{fill:var(--mul)}
+  .note{font-size:9.5px; fill:var(--muted)}
+  .arc{fill:none; stroke:var(--mul); stroke-width:1.6; stroke-dasharray:5 4}
+  .archead{fill:var(--mul)}
+  .pill{fill:#faf8f4}
+  .pillt{font-size:11.5px; font-weight:700; fill:var(--mul); text-anchor:middle}
+  .dot.mul{fill:var(--mul)}
+  .plab{font-size:9.5px; font-weight:700; letter-spacing:.09em; fill:var(--muted)}
+  .rule{stroke:var(--border); stroke-width:1}
+  .barbg{fill:var(--strip)}
+  .bar.small{fill:#2a8558} .bar.gen{fill:var(--ai)}
+  .bn{font-size:11px; fill:var(--ink)} .bn tspan.k{fill:var(--muted)}
+  .bv{font-size:11.5px; font-weight:700; fill:var(--ink)}
+  .num{font-size:20px; font-weight:700; fill:var(--ink)}
+  .unit{font-size:11px; fill:var(--ink-3)}
+  .step{font-size:10.5px; fill:#b6b2a8; text-anchor:end}
+  .stepnav{cursor:pointer}
+  .fade{transition:opacity .5s ease, transform .5s cubic-bezier(.22,.9,.3,1)}
+  .hid{opacity:0; pointer-events:none}
+  .hid.rise{transform:translateY(8px)}
+  .dim{opacity:.2}
+  @media (prefers-reduced-motion: reduce){ .fade{transition:none} .hid.rise{transform:none} }
+</style>
+</head>
+<body>
+<svg id="chart" viewBox="0 -20 1000 492" preserveAspectRatio="xMidYMid meet" role="img"
+     aria-label="A logarithmic electricity axis from a hundredth of a watt-hour to a thousand terawatt-hours. Click by click it places one classification by a language model, a study of twelve thousand calls, a Dutch household's year, the training of a model, and all data centres worldwide, each beside an everyday comparison. Then: one prompt multiplied by a billion uses a day, the same task run on three models, and the carbon and water of one model's life cycle."></svg>
+<noscript><p style="max-width:34em;margin:2em;font-family:sans-serif">Needs JavaScript: the energy of
+one classification, a study, a training run and all data centres on one logarithmic axis.</p></noscript>
+
+<script src="../shared/stepnav.js"></script>
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  function el(t, a) { var e = document.createElementNS(NS, t); for (var k in a) if (a[k] != null) e.setAttribute(k, a[k]); return e; }
+  function g(p, a) { var e = el("g", a || {}); p.appendChild(e); return e; }
+  function txt(p, s, a) { var t = el("text", a || {}); t.textContent = s; p.appendChild(t); return t; }
+  var svg = document.getElementById("chart");
+
+  /* -- measured text ---------------------------------------------------------- */
+  var reflow = [];
+  function width(node, s) { return typeof node.getComputedTextLength === "function" ? node.getComputedTextLength() : s.length * 5.4; }
+  /* lays s into t as wrapped lines; returns the number of lines */
+  function layout(t, s, o) {
+    while (t.firstChild) t.removeChild(t.firstChild);
+    var probe = el("tspan", {}); t.appendChild(probe);
+    var words = s.split(/\s+/), lines = [], cur = "";
+    for (var i = 0; i < words.length; i++) {
+      var test = cur ? cur + " " + words[i] : words[i]; probe.textContent = test;
+      if (cur && width(probe, test) > o.width) { lines.push(cur); cur = words[i]; } else cur = test;
+    }
+    if (cur) lines.push(cur);
+    while (t.firstChild) t.removeChild(t.firstChild);
+    lines.forEach(function (ln, j) { var ts = el("tspan", { x: o.x, dy: j ? o.lh : 0 }); ts.textContent = ln; t.appendChild(ts); });
+    return lines.length;
+  }
+  /* a label block: title, value, note, stacked from yTop downward; anchor start | middle | end */
+  function block(p, o) {
+    var a = o.anchor || "start", c = o.cls || "";
+    var t = el("text", { "class": "t " + c, "text-anchor": a }), v = el("text", { "class": "v " + c, "text-anchor": a }),
+        n = el("text", { "class": "note", "text-anchor": a });
+    p.appendChild(t); p.appendChild(v); p.appendChild(n);
+    function lay() {
+      var y = o.y + 10;
+      t.setAttribute("x", o.x); t.setAttribute("y", y);
+      y += (layout(t, o.title, { x: o.x, width: o.width, lh: 13 }) - 1) * 13;
+      y += c === "cmp" ? 15 : 18;
+      v.setAttribute("x", o.x); v.setAttribute("y", y); v.textContent = o.value;
+      if (o.note) { y += 13; n.setAttribute("x", o.x); n.setAttribute("y", y); layout(n, o.note, { x: o.x, width: o.width, lh: 11 }); }
+    }
+    lay(); reflow.push(lay);
+  }
+  function para(p, s, o) {
+    var t = el("text", { x: o.x, y: o.y, "class": o.cls || "note", "text-anchor": o.anchor || "start" });
+    p.appendChild(t); layout(t, s, o); reflow.push(function () { layout(t, s, o); }); return t;
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { reflow.forEach(function (f) { f(); }); });
+
+  /* -- the axis: watt-hours, 10^-2 to 10^15.2 ---------------------------------- */
+  var X0 = 46, X1 = 962, L0 = -2, L1 = 15.2, AY = 200;
+  function X(wh) { return X0 + (Math.log(wh) / Math.LN10 - L0) / (L1 - L0) * (X1 - X0); }
+  var layers = { axis: g(svg), items: g(svg), mul: g(svg), panels: g(svg), hud: g(svg) };
+  layers.axis.appendChild(el("line", { "class": "axis", x1: X0, y1: AY, x2: X1, y2: AY }));
+  var NAMES = { 0: "1 Wh", 3: "1 kWh", 6: "1 MWh", 9: "1 GWh", 12: "1 TWh", 15: "1,000 TWh" };
+  for (var d = L0; d <= 15; d++) {
+    var x = X(Math.pow(10, d)), major = NAMES[d] != null;
+    layers.axis.appendChild(el("line", { "class": "tick" + (major ? "" : " minor"), x1: x, y1: AY - (major ? 5 : 3), x2: x, y2: AY + (major ? 5 : 3) }));
+  }
+  /* tick names directly under the axis; the comparison labels start below them */
+  Object.keys(NAMES).forEach(function (k) {
+    txt(layers.axis, NAMES[k], { x: X(Math.pow(10, +k)), y: AY + 17, "class": "tickl" });
+  });
+  txt(layers.axis, "ELECTRICITY · LOGARITHMIC: EACH TICK IS TEN TIMES THE ONE BEFORE", { x: X0, y: -6, "class": "axl" });
+
+  /* -- items ------------------------------------------------------------------
+     up: above the axis (the models), level 0 = high, 1 = low.
+     down: below the axis (everyday comparisons).                               */
+  var TOP = [16, 100], STEMTOP = [78, 162], CMP_Y = 226;
+  function item(o) {
+    var k = g(layers.items, { "class": "fade hid rise" }), x = X(o.wh), ai = o.kind !== "cmp";
+    if (ai) {
+      k.appendChild(el("line", { "class": "stem ai", x1: x, y1: AY, x2: x, y2: STEMTOP[o.level] }));
+      if (o.to) k.appendChild(el("line", { "class": "range", x1: x, y1: AY, x2: X(o.to), y2: AY }));
+      else k.appendChild(el("circle", { "class": "dot ai", cx: x, cy: AY, r: 4.5 }));
+      if (o.proj) {
+        k.appendChild(el("circle", { "class": "dot proj", cx: X(o.proj), cy: AY, r: 4.5 }));
+      }
+      block(k, { x: o.lx != null ? o.lx : x, y: TOP[o.level], anchor: o.anchor, title: o.title, value: o.value, note: o.note, width: o.width || 160 });
+    } else {
+      k.appendChild(el("line", { "class": "stem cmp", x1: x, y1: AY + 22, x2: x, y2: CMP_Y + 2 }));
+      k.appendChild(el("circle", { "class": "dot cmp", cx: x, cy: AY, r: 4 }));
+      block(k, { x: o.lx != null ? o.lx : x, y: CMP_Y, anchor: o.anchor || "middle", cls: "cmp", title: o.title, value: o.value, note: o.note, width: o.width || 120 });
+    }
+    return { g: k, from: o.from, keep: !!o.keep };
+  }
+  var xStudy = (X(546) + X(3720)) / 2;
+  var ITEMS = [
+    /* 0 */
+    item({ from: 0, wh: .0455, level: 0, lx: X0, anchor: "start", width: 170,
+           title: "One classification, 9B model on a laptop", value: "0.05 Wh", note: "computed: 38 W for 4.3 seconds" }),
+    item({ from: 0, wh: .24, level: 1, lx: X(.24) + 8, anchor: "start", width: 150, keep: true,
+           title: "One hosted text prompt", value: "0.24 Wh", note: "Google, median Gemini prompt, self-reported" }),
+    item({ from: 0, wh: .25, kind: "cmp", title: "a 10 W LED lamp for 90 seconds", value: "0.25 Wh", width: 110 }),
+    /* 1 */
+    item({ from: 1, wh: 546, to: 3720, level: 0, lx: xStudy, anchor: "middle", width: 190,
+           title: "The week 4 study: 12,000 calls", value: "0.5 to 4 kWh", note: "from a laptop model to a frontier model; the hosted end is an estimate" }),
+    item({ from: 1, wh: 200, kind: "cmp", title: "boiling a full kettle", value: "0.2 kWh", width: 110 }),
+    /* 2 */
+    item({ from: 2, wh: 2.5e6, kind: "cmp", title: "a Dutch household's electricity for a year", value: "about 2,500 kWh", note: "CBS, 2024", width: 140 }),
+    /* 3 */
+    item({ from: 3, wh: 1.022e9, level: 1, lx: X(1.022e9) - 8, anchor: "end", width: 160,
+           title: "Training Llama 3.1 8B, once", value: "about 1,000 MWh", note: "1.46 million GPU hours at 700 W: an upper bound" }),
+    item({ from: 3, wh: 2.1588e10, level: 0, lx: X(2.1588e10) + 8, anchor: "end", width: 170,
+           title: "Training Llama 3.1 405B", value: "about 21.6 GWh", note: "30.84 million GPU hours, as reported by Meta" }),
+    /* 4 */
+    item({ from: 4, wh: 4.15e14, proj: 9.45e14, level: 0, lx: X1, anchor: "end", width: 200,
+           title: "All data centres worldwide", value: "415 TWh in 2024", note: "IEA estimate; 945 TWh projected for 2030 (open circle)" }),
+    item({ from: 4, wh: 1.13e14, kind: "cmp", lx: X(1.13e14) + 30, anchor: "end", title: "the Netherlands, all electricity, 2024", value: "113 TWh", note: "CBS", width: 130 })
+  ];
+
+  /* -- step 5: a small number, many times ---------------------------------------- */
+  var mul = g(layers.mul, { "class": "fade hid" });
+  (function () {
+    /* the arc runs UNDER the axis, through the (dimmed) comparisons, so it never crosses
+       the hosted prompt's own label; its result is labelled above the axis */
+    var xa = X(.24), yearly = .24 * 1e9 * 365, xb = X(yearly), ya = AY + 8, yb = AY + 14, c = 326;
+    mul.appendChild(el("path", { "class": "arc", d: "M " + xa.toFixed(1) + " " + ya + " C " + xa.toFixed(1) + " " + c + ", " + xb.toFixed(1) + " " + c + ", " + xb.toFixed(1) + " " + yb }));
+    mul.appendChild(el("polygon", { "class": "archead", points: [[xb, AY + 7], [xb - 4.5, AY + 16], [xb + 4.5, AY + 16]].map(function (q) { return q.join(","); }).join(" ") }));
+    mul.appendChild(el("circle", { "class": "dot mul", cx: xb, cy: AY, r: 4.5 }));
+    /* the pill at the arc's lowest point; its rect is sized to the measured text */
+    var cx = (xa + xb) / 2, cy = (ya + yb) / 2 * .25 + c * .75;
+    var rect = el("rect", { "class": "pill", rx: 4 }); mul.appendChild(rect);
+    var s = "× 1 billion prompts a day, for a year", t = txt(mul, s, { x: cx, y: cy + 4, "class": "pillt" });
+    function fit() { var w = width(t, s) + 18; rect.setAttribute("x", cx - w / 2); rect.setAttribute("y", cy - 9); rect.setAttribute("width", w); rect.setAttribute("height", 19); }
+    fit(); reflow.push(fit);
+    mul.appendChild(el("line", { "class": "stem", x1: xb, y1: AY, x2: xb, y2: STEMTOP[1], style: "stroke:var(--mul)" }));
+    block(g(mul), { x: xb + 8, y: TOP[1], anchor: "start", cls: "mul", title: "The same prompt, at that rate", value: "about 88 GWh a year", note: "arithmetic, not a measurement of any service", width: 150 });
+  })();
+
+  /* -- the lower band: two panels ------------------------------------------------ */
+  var PY = 334;
+  layers.panels.appendChild(el("line", { "class": "rule fade hid", id: "rule", x1: X0, y1: PY - 14, x2: X1, y2: PY - 14 }));
+  var rule = layers.panels.lastChild;
+
+  /* step 6: one task, three models */
+  var bars = g(layers.panels, { "class": "fade hid rise" });
+  (function () {
+    txt(bars, "ONE TASK, THREE MODELS · GRAMS OF CO₂EQ PER 1,000 SENTIMENT CLASSIFICATIONS", { x: X0, y: PY, "class": "plab" });
+    var ROWS = [
+      { name: "A BERT classifier, trained for this task", k: "", v: .32, cls: "small" },
+      { name: "Flan-T5-XL, general purpose", k: " · 2.8 billion weights", v: 2.66, cls: "gen" },
+      { name: "BLOOMz-7B, general purpose", k: " · 7 billion weights", v: 4.67, cls: "gen" }
+    ];
+    var bx = X0 + 262, bw = 150, y = PY + 14;
+    ROWS.forEach(function (r, i) {
+      var yy = y + i * 24;
+      var t = txt(bars, r.name, { x: X0, y: yy + 10, "class": "bn" });
+      if (r.k) { var ts = el("tspan", { "class": "k" }); ts.textContent = r.k; t.appendChild(ts); }
+      bars.appendChild(el("rect", { "class": "barbg", x: bx, y: yy, width: bw, height: 13, rx: 2 }));
+      bars.appendChild(el("rect", { "class": "bar " + r.cls, x: bx, y: yy, width: Math.max(3, bw * r.v / 4.67), height: 13, rx: 2 }));
+      txt(bars, r.v.toFixed(2) + " g", { x: bx + bw + 8, y: yy + 10.5, "class": "bv" });
+    });
+    para(bars, "Measured by Luccioni, Jernite and Strubell (2024). Mean energy per 1,000 inferences across their models: text classification 0.002 kWh, text generation 0.047 kWh.",
+         { x: X0, y: y + 3 * 24 + 14, width: 460, lh: 11.5 });
+  })();
+
+  /* step 7: carbon and water */
+  var life = g(layers.panels, { "class": "fade hid rise" });
+  (function () {
+    var lx = 560;
+    txt(life, "CARBON AND WATER · MISTRAL LARGE 2, TRAINING AND 18 MONTHS OF USE", { x: lx, y: PY, "class": "plab" });
+    var COL = [{ n: "20,400 t", u: "CO₂ equivalents" }, { n: "281,000 m³", u: "water" }];
+    COL.forEach(function (c, i) {
+      var x = lx + i * 190;
+      txt(life, c.n, { x: x, y: PY + 34, "class": "num" });
+      txt(life, c.u, { x: x, y: PY + 50, "class": "unit" });
+    });
+    txt(life, "One reply of 400 tokens: 1.14 g CO₂eq and 45 mL of water", { x: lx, y: PY + 74, "class": "bn" });
+    para(life, "Self-reported: the company's own life-cycle analysis (2025), carried out with Carbone 4 and ADEME.",
+         { x: lx, y: PY + 96, width: 400, lh: 11.5 });
+  })();
+
+  /* -- scenes ------------------------------------------------------------------ */
+  function show(n, on, extra) { n.setAttribute("class", "fade" + (extra ? " " + extra : "") + (on ? "" : " hid")); }
+  function go(state) {
+    ITEMS.forEach(function (it) {
+      var on = state >= it.from;
+      show(it.g, on, "rise" + (on && state >= 5 && !it.keep ? " dim" : ""));
+    });
+    show(mul, state >= 5);
+    show(rule, state >= 6, "rule");
+    show(bars, state >= 6, "rise");
+    show(life, state >= 7, "rise");
+  }
+  CADCStepNav.attach({ max: 7, go: go, hud: layers.hud, x: 985, y: 464 });
+})();
+</script>
+</body>
+</html>

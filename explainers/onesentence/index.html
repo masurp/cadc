@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One sentence, four generations</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../shared/net3d.css">
+<style>
+  /* ==========================================================================
+     Week 6, the visual intro after the title slide, for the dark band.
+     One sentence from the 200 held-out Yelp sentences goes through the four
+     generations of the course. Six screens:
+
+       0  the sentence alone
+       1  week 2, the dictionary: which of its words are in the Bing list
+       2  week 3, bag of words: each word's weight in the lasso regression
+       3  week 3, sentence embedding: the first 96 of its 768 numbers
+       4  week 4, five language models and the start of their replies
+       5  the hand-coded label, and a tick or a cross on every verdict
+
+     EVERYTHING ON SCREEN IS REAL and comes from data.js, which
+     _scripts/build_onesentence.R writes by repeating the setup chunk and the
+     cold-open chunk of slides/05_recap-projects.qmd (same split, same recipes,
+     same rule for picking the sentence). The language model replies are the
+     cached runs in results/llm2 (format "text"); they were stored cut off
+     after a few dozen tokens, and are shown with an ellipsis.
+     * A dictionary that matches no word gives no label. The deck's table
+       counts that as an error and prints the wrong label; this figure says
+       "no label" and marks it wrong on the last screen.
+     * Bag of words: a weight of 0.00 means the word is in the vocabulary but
+       the lasso gave it no weight; "not in the vocabulary" is said in words.
+       With all weights at zero only the intercept is left.
+     * The embedding cells are coloured by value on one scale (the largest
+       absolute value among the 96 shown).
+
+     Rerun the builder when the cached runs change. The scene is redrawn for
+     every frame. #N opens step N without animation. Forward and back:
+     shared/stepnav.js. No caption band: narration is in the speaker notes.
+     ========================================================================== */
+  .stage{width:min(100%, calc(100vh * 1000 / 480)); aspect-ratio:1000/480}
+  .era2{--c:#5fb8c8} .era3{--c:#4fc08d} .era4{--c:#e2b45a} .era5{--c:#e07a52}
+  .sent{font-weight:500; fill:var(--ink); text-anchor:middle; letter-spacing:-.01em}
+  .src{font-size:9px; fill:var(--muted); letter-spacing:.1em; text-anchor:middle; font-weight:700}
+  .wk{font-size:9px; font-weight:700; letter-spacing:.1em; fill:var(--c)}
+  .nm{font-size:13px; font-weight:700; fill:var(--ink)}
+  .rule{stroke:var(--c); stroke-width:1.6}
+  .tok{font-size:11.5px; fill:var(--ink); font-weight:500}
+  .val{font-size:10.5px; fill:var(--ink-3); text-anchor:end}
+  .val.q{fill:var(--muted)}
+  .hair{stroke:rgba(255,255,255,.10); stroke-width:1}
+  .note{font-size:9.5px; fill:var(--muted)}
+  .pl{font-size:10px; fill:var(--ink-3)}
+  .pv{font-size:10px; fill:var(--ink); font-weight:700; text-anchor:end}
+  .ptrack{fill:rgba(255,255,255,.09)}
+  .pfill{fill:var(--c)}
+  .pmid{stroke:var(--ink-3); stroke-width:1; stroke-dasharray:2 2}
+  .pt{font-size:8px; fill:var(--muted); text-anchor:middle}
+  .mdl{font-size:10.5px; font-weight:700; fill:var(--ink)}
+  .rep{font-size:9.5px; fill:var(--ink-3)}
+  .lab5{font-size:10.5px; font-weight:700; fill:var(--c); text-anchor:end}
+  .vl{font-size:8.5px; font-weight:700; letter-spacing:.1em; fill:var(--muted)}
+  .verdict{font-size:17px; font-weight:700; fill:var(--ink)}
+  .verdict.none{fill:var(--ink-3)}
+  .mark{font-size:17px; font-weight:700; text-anchor:end}
+  .mark.ok{fill:var(--accent)} .mark.bad{fill:var(--neg)}
+  .goldl{font-size:9px; font-weight:700; letter-spacing:.1em; fill:var(--muted); text-anchor:middle}
+  .gold{font-size:15px; fill:var(--ink-2); text-anchor:middle}
+  .gold tspan{font-weight:700; fill:var(--ink)}
+</style>
+</head>
+<body>
+<div class="stage">
+  <svg id="o" viewBox="0 0 1000 480" preserveAspectRatio="xMidYMid meet" role="img"
+       aria-label="One restaurant review sentence goes through the four generations of method of the course: a dictionary that matches none of its words, a regression on word counts that has no weight for any of them, a regression on the sentence embedding, and five language models. The hand-coded label then shows which of them were right. Click to step through.">
+    <g id="scene"></g>
+    <g id="hud"></g>
+  </svg>
+</div>
+<noscript><p style="max-width:34em;margin:2em;font-family:sans-serif;color:#fff">Needs JavaScript: one
+sentence through the four generations of method of the course.</p></noscript>
+
+<script src="data.js"></script>
+<script src="../shared/stepnav.js"></script>
+<script>
+(function () {
+  "use strict";
+  var D = window.ONESENTENCE;
+  var NS = "http://www.w3.org/2000/svg";
+  function el(t, a) { var e = document.createElementNS(NS, t); for (var k in a) if (a[k] != null) e.setAttribute(k, a[k]); return e; }
+  function $(id) { return document.getElementById(id); }
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var scene = $("scene");
+  function add(t, a, alpha, parent) { if (alpha != null && alpha < 1) a.opacity = Math.max(0, alpha).toFixed(3); var e = el(t, a); (parent || scene).appendChild(e); return e; }
+  function txt(s, a, alpha, parent) { var t = add("text", a, alpha, parent); if (s != null) t.textContent = s; return t; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function clamp(t) { return Math.max(0, Math.min(1, t)); }
+  function f2(x) { return (Math.abs(x) < .005 ? 0 : x).toFixed(2).replace("-", "−"); }
+
+  /* measured width, cached; used to cut a reply to one line */
+  var cache = {}, probe = null;
+  function width(s, size, weight) {
+    var key = s + "|" + size + "|" + (weight || "");
+    if (cache[key] != null) return cache[key];
+    if (!probe) { probe = el("text", { x: -9999, y: -9999 }); $("hud").appendChild(probe); }
+    probe.setAttribute("font-size", size); probe.setAttribute("font-weight", weight || 400);
+    probe.textContent = s;
+    var w = typeof probe.getComputedTextLength === "function" ? probe.getComputedTextLength() : s.length * size * .52;
+    probe.textContent = "";
+    return (cache[key] = w);
+  }
+  function cut(s, w, size) {
+    if (width(s, size) <= w) return s;
+    var words = s.split(" "), out = "";
+    for (var i = 0; i < words.length; i++) {
+      var test = (out ? out + " " : "") + words[i];
+      if (width(test + " …", size) > w) break;
+      out = test;
+    }
+    return out + " …";
+  }
+
+  /* -- the four stations --------------------------------------------------- */
+  var TOP = 160, VY = 432;
+  var PITCH = Math.min(22, Math.floor(128 / D.bow.tokens.length));   /* row height: all words must fit above the verdict */                       /* top of the columns, baseline of the verdicts */
+  var COL = [ { x: 56,  w: 176, era: "era2", wk: "WEEK 2", nm: "Dictionary" },
+              { x: 272, w: 176, era: "era3", wk: "WEEK 3", nm: "Bag of words" },
+              { x: 488, w: 176, era: "era4", wk: "WEEK 3", nm: "Sentence embedding" },
+              { x: 704, w: 240, era: "era5", wk: "WEEK 4", nm: "Language models" } ];
+  var MODEL = { "llama3.2:3b": "Llama 3.2 · 3b", "llama3.1:8b": "Llama 3.1 · 8b", "gemma3:12b": "Gemma 3 · 12b",
+                "claude-haiku-4-5": "Claude Haiku 4.5", "claude-opus-4-6": "Claude Opus 4.6" };
+  var VERDICT = [ D.dict.pred, D.bow.pred, D.emb.pred, null ];
+  var llmRight = D.llm.filter(function (m) { return m.pred === D.label; }).length;
+  var llmMajority = (function () { var c = {}; D.llm.forEach(function (m) { c[m.pred] = (c[m.pred] || 0) + 1; });
+    return Object.keys(c).sort(function (a, b) { return c[b] - c[a]; })[0]; })();
+  VERDICT[3] = llmMajority;
+
+  function head(g, c) {
+    txt(c.wk, { x: c.x, y: TOP, "class": "wk" }, null, g);
+    txt(c.nm, { x: c.x, y: TOP + 18, "class": "nm" }, null, g);
+    add("line", { x1: c.x, x2: c.x + c.w, y1: TOP + 28, y2: TOP + 28, "class": "rule" }, null, g);
+  }
+  function prob(g, c, y, pv) {                   /* a 0 to 1 bar with the cut at .5 */
+    txt("probability of “positive”", { x: c.x, y: y, "class": "pl" }, null, g);
+    txt(f2(pv), { x: c.x + c.w, y: y, "class": "pv" }, null, g);
+    add("rect", { x: c.x, y: y + 8, width: c.w, height: 5, rx: 2.5, "class": "ptrack" }, null, g);
+    add("rect", { x: c.x, y: y + 8, width: c.w * pv, height: 5, rx: 2.5, "class": "pfill" }, null, g);
+    add("line", { x1: c.x + c.w / 2, x2: c.x + c.w / 2, y1: y + 4, y2: y + 17, "class": "pmid" }, null, g);
+    txt("0.5", { x: c.x + c.w / 2, y: y + 27, "class": "pt" }, null, g);
+  }
+  function verdict(g, c, v, extra) {
+    txt("LABEL", { x: c.x, y: VY - 22, "class": "vl" }, null, g);
+    var t = txt(v || "no label", { x: c.x, y: VY, "class": "verdict" + (v ? "" : " none") }, null, g);
+    if (extra) { var s = el("tspan", { "font-size": 10, "font-weight": 400, fill: "#a8c0d4", dx: 8 }); s.textContent = extra; t.appendChild(s); }
+  }
+  function rows(g, c, items) {                   /* word on the left, value on the right */
+    items.forEach(function (it, i) {
+      var y = TOP + 52 + i * PITCH;
+      txt(it[0], { x: c.x, y: y, "class": "tok" }, null, g);
+      txt(it[1], { x: c.x + c.w, y: y, "class": "val" + (it[2] ? " q" : "") }, null, g);
+      add("line", { x1: c.x, x2: c.x + c.w, y1: y + 7, y2: y + 7, "class": "hair" }, null, g);
+    });
+  }
+
+  var DRAW = [
+    function (g, c) {                            /* week 2 */
+      head(g, c);
+      var hit = {}; D.dict.hits.forEach(function (h) { hit[h.word] = h.sentiment; });
+      rows(g, c, D.bow.tokens.map(function (t) { return [t.word, hit[t.word] || "not in the list", !hit[t.word]]; }));
+      var n = D.dict.hits.length;
+      txt(n + " of " + D.bow.tokens.length + " words are in the Bing list", { x: c.x, y: TOP + 46 + D.bow.tokens.length * PITCH + 14, "class": "note" }, null, g);
+      if (D.dict.score != null) txt("score: " + D.dict.score, { x: c.x, y: TOP + 46 + D.bow.tokens.length * PITCH + 28, "class": "note" }, null, g);
+      verdict(g, c, D.dict.pred);
+    },
+    function (g, c) {                            /* week 3, counts */
+      head(g, c);
+      rows(g, c, D.bow.tokens.map(function (t) { return t.coef == null ? [t.word, "not in the vocabulary", true] : [t.word, "weight " + f2(t.coef), Math.abs(t.coef) < .005]; }));
+      var y = TOP + 46 + D.bow.tokens.length * PITCH;
+      txt("intercept " + f2(D.bow.intercept), { x: c.x, y: y + 14, "class": "note" }, null, g);
+      prob(g, c, y + 36, D.bow.p_positive);
+      verdict(g, c, D.bow.pred);
+    },
+    function (g, c) {                            /* week 3, embedding */
+      head(g, c);
+      var v = D.emb.head, mx = Math.max.apply(null, v.map(Math.abs)), per = 16, cw = c.w / per, ch = 12;
+      v.forEach(function (x, i) {
+        var a = Math.pow(Math.abs(x) / mx, .6);
+        add("rect", { x: c.x + (i % per) * cw + .7, y: TOP + 40 + Math.floor(i / per) * ch + .7, width: cw - 1.4, height: ch - 1.4, rx: 1.2,
+                      fill: x >= 0 ? "#4aa8dc" : "#e07a52", "fill-opacity": (.10 + .9 * a).toFixed(3) }, null, g);
+      });
+      var y = TOP + 40 + Math.ceil(v.length / per) * ch;
+      txt("the first " + v.length + " of its " + D.emb.dims + " numbers", { x: c.x, y: y + 16, "class": "note" }, null, g);
+      prob(g, c, y + 44, D.emb.p_positive);
+      verdict(g, c, D.emb.pred);
+    },
+    function (g, c) {                            /* week 4 */
+      head(g, c);
+      D.llm.forEach(function (m, i) {
+        var y = TOP + 50 + i * 31;
+        txt(MODEL[m.model] || m.model, { x: c.x, y: y, "class": "mdl" }, null, g);
+        txt(m.pred || "no label", { x: c.x + c.w, y: y, "class": "lab5" }, null, g);
+        var raw = m.raw.replace(/[*#]/g, "").replace(/\s+/g, " ").trim();
+        txt(cut("“" + raw, c.w, 9.5), { x: c.x, y: y + 13, "class": "rep" }, null, g);
+        add("line", { x1: c.x, x2: c.x + c.w, y1: y + 20, y2: y + 20, "class": "hair" }, null, g);
+      });
+      verdict(g, c, llmMajority, llmRight === D.llm.length ? "all " + D.llm.length + " models" : null);
+    } ];
+
+  /* -- the scene ----------------------------------------------------------- */
+  var state = 0, p = 1, MAX = 5, DUR = [0, 900, 700, 700, 700, 900];
+  function draw() {
+    while (scene.firstChild) scene.removeChild(scene.firstChild);
+    var e = ease(p);
+    /* the sentence: large and centred at first, then smaller at the top */
+    var up = state === 0 ? 0 : state === 1 ? e : 1;
+    txt("“" + D.text + "”", { x: 500, y: lerp(236, 60, up), "class": "sent", "font-size": lerp(D.text.length > 30 ? 36 : 46, 28, up).toFixed(1) });
+    txt("ONE OF THE " + D.n_test + " HELD-OUT YELP SENTENCES", { x: 500, y: lerp(280, 82, up), "class": "src" });
+
+    for (var i = 0; i < 4; i++) {
+      if (state < i + 1) continue;
+      var a = state === i + 1 ? (i === 0 ? clamp((p - .45) / .55) : e) : 1;
+      var g = add("g", { "class": COL[i].era, transform: "translate(0," + ((1 - a) * 8).toFixed(2) + ")" }, a);
+      DRAW[i](g, COL[i]);
+    }
+    if (state === 5) {
+      txt("HAND CODED", { x: 500, y: 108, "class": "goldl" }, clamp(e * 2));
+      var t = txt("A person read it and coded it ", { x: 500, y: 127, "class": "gold" }, clamp(e * 2));
+      var s = el("tspan", {}); s.textContent = D.label; t.appendChild(s);
+      for (var k = 0; k < 4; k++) {
+        var ok = VERDICT[k] === D.label, at = clamp(p * 2.4 - .5 - k * .22);
+        txt(ok ? "✓" : "✕", { x: COL[k].x + COL[k].w, y: VY, "class": "mark " + (ok ? "ok" : "bad") }, reduced ? 1 : at);
+      }
+    }
+  }
+
+  var raf = 0, t0 = 0;
+  function frame(now) {
+    p = Math.min(1, (now - t0) / DUR[state]);
+    draw();
+    if (p < 1) raf = requestAnimationFrame(frame);
+  }
+  CADCStepNav.attach({ max: MAX, hud: $("hud"), x: 984, y: 474,
+    go: function (n, from) {
+      cancelAnimationFrame(raf); state = n;
+      if (n === from + 1 && !reduced && DUR[n]) { p = 0; t0 = performance.now(); draw(); raf = requestAnimationFrame(frame); }
+      else { p = 1; draw(); }
+    } });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { cache = {}; if (p >= 1) draw(); });
+})();
+</script>
+</body>
+</html>

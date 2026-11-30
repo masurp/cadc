@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five curves, and what may come next</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../shared/net3d.css">
+<style>
+  /* ==========================================================================
+     Week 6, the closing figure, for the dark band. Thirteen screens in two
+     halves (rebuilt 2026-11-23).
+
+     HISTORY (screens 1 to 7). Seventy years of what a machine could do with a
+     text, as five S-curves: counting, dictionaries, classifiers, neural
+     networks, language models. Each starts about where the one before
+     levelled off. Then two forecasts from the period, drawn as dashed arrows
+     next to what happened.
+
+     THE FUTURE (screens 8 to 13). The time axis stretches until 2016 to 2040
+     fills the width and the chart moves up. Under the axis three columns
+     appear: what is already here, what is likely in the next few years, what
+     is open. Three dashed scenarios fan out from 2026, then what pushes the
+     curve up and what holds it back, then the band that runs under every
+     generation and every scenario: a sample coded by people.
+
+     WHAT IS REAL AND WHAT IS NOT
+     * THE CURVES ARE ILLUSTRATIVE. The vertical axis has no numbers: it is
+       "what a machine can do with a text", not a benchmark. The shapes are the
+       argument, they are not data.
+     * Historical: the onset years, the two AI winters (after ALPAC 1966, and
+       after 1987), and the two forecasts:
+         - 1954, Georgetown-IBM demonstration. Leon Dostert, as quoted in
+           reports of the time (e.g. Canadian Machinery and Manufacturing
+           News, May 1954): "five, perhaps three, years hence, interlingual
+           meaning conversion by electronic process in important functional
+           areas of several languages may well be an accomplished fact." The
+           New York Times of 8 January 1954 reported "three to five years".
+           Neural machine translation in wide public use dates from 2016.
+         - 1960, Herbert A. Simon, The New Science of Management Decision
+           (Harper), pp. 95-96, reprinted 1965 in The Shape of Automation for
+           Men and Management: "machines will be capable, within twenty
+           years, of doing any work a man can do." Simon wrote about what
+           would be technically possible; he did not expect machines to
+           replace all human work, because of their cost. Checked 2026-11-23
+           (mt-archive.info; quoteinvestigator.com/2020/11/11/ai-can-do).
+     * "Already here": the first item is the course's own week 4 result
+       (Masur & van Atteveldt, in prep.); the others were shown in weeks 3 and
+       4 and in this lecture.
+     * "Likely" and "open" are the lecturer's expectations and questions. The
+       three scenario lines are drawn by hand. Nothing right of the 2026 line
+       is a forecast, and the figure says so.
+
+     The whole scene is redrawn for every frame (few elements), so the axis
+     morph, the curves that draw themselves and the fades share one clock.
+     #N opens at step N without animation. Forward and back:
+     shared/stepnav.js. No caption band: narration is in the speaker notes.
+     ========================================================================== */
+  .stage{width:min(100%, calc(100vh * 1000 / 480)); aspect-ratio:1000/480}
+  .era1{--c:#4aa8dc} .era2{--c:#5fb8c8} .era3{--c:#4fc08d} .era4{--c:#e2b45a} .era5{--c:#e07a52}
+  .curve{fill:none; stroke:var(--c); stroke-width:2.6; stroke-linecap:round}
+  .onset{font-size:9.5px; fill:var(--c); font-weight:700}
+  .onset tspan.q{font-weight:400; fill:var(--ink-3)}
+  .onset tspan.wk{font-weight:700; fill:var(--muted); letter-spacing:.08em; font-size:8.5px}
+  .human{stroke:var(--ink-3); stroke-width:1; stroke-dasharray:3 5}
+  .humanl{font-size:9.5px; fill:var(--ink-3); font-weight:700; letter-spacing:.06em}
+  .winter{fill:rgba(255,255,255,.045)}
+  .winterl{font-size:8.5px; fill:var(--muted); letter-spacing:.14em; text-anchor:middle}
+  .now{stroke:var(--ink); stroke-width:1; stroke-dasharray:2 4}
+  .nowl{font-size:10px; fill:var(--ink); font-weight:700; text-anchor:middle}
+  .ylab{font-size:9.5px; fill:var(--muted); letter-spacing:.06em}
+  .here{fill:var(--neg)}
+  .fc{fill:none; stroke:var(--amber); stroke-width:1.6; stroke-dasharray:5 5}
+  .fch{fill:var(--amber)}
+  .fcl{font-size:10px; fill:var(--ink-2)}
+  .fcl tspan.h{font-weight:700; fill:var(--amber); letter-spacing:.06em; font-size:9px}
+  .fcl tspan.r{fill:var(--muted)}
+  .cone{fill:rgba(255,255,255,.05)}
+  .future{fill:none; stroke:var(--ink-3); stroke-width:1.6; stroke-dasharray:6 6}
+  .future.up{stroke:var(--accent)} .future.down{stroke:var(--neg)}
+  .fut{font-size:10px; fill:var(--ink-3); font-weight:700; text-anchor:end}
+  .fut.up{fill:var(--accent)} .fut.down{fill:var(--neg)}
+  .kick{font-size:9.5px; font-weight:700; letter-spacing:.1em; fill:var(--amber)}
+  .colh{font-size:9.5px; font-weight:700; letter-spacing:.09em}
+  .colh.c0{fill:var(--pos)} .colh.c1{fill:var(--accent)} .colh.c2{fill:var(--amber)}
+  .colsub{font-size:9px; fill:var(--muted); letter-spacing:.04em}
+  .item{font-size:10px; fill:var(--ink-2)}
+  .dot{fill:var(--muted)}
+  .brk{fill:none; stroke-width:1.6}
+  .brk.c0{stroke:var(--pos)} .brk.c1{stroke:var(--accent)} .brk.c2{stroke:var(--amber)}
+  .force{font-size:10px; fill:var(--ink-2)}
+  .force tspan.h{font-weight:700; letter-spacing:.08em; font-size:9px}
+  .force.up tspan.h{fill:var(--accent)} .force.down tspan.h{fill:var(--neg)}
+  .bandr{fill:rgba(255,255,255,.10); stroke:var(--ink-3); stroke-width:.8}
+  .bandl{font-size:9px; fill:var(--ink); font-weight:700; letter-spacing:.09em}
+  .close{font-size:14px; font-weight:700; fill:var(--ink)}
+  .close2{font-size:10.5px; fill:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="stage">
+  <svg id="o" viewBox="0 0 1000 480" preserveAspectRatio="xMidYMid meet" role="img"
+       aria-label="A chart of seventy years of what a machine could do with a text, as five S-shaped curves for counting, dictionaries, classifiers, neural networks and language models, with two forecasts from 1954 and 1960 that were wrong by decades. The chart then zooms into 2016 to 2040 and lists what is already here, what is likely in the next few years and what is open, with three dashed scenarios and a band for the sample coded by people. Click to step through.">
+    <defs><clipPath id="plot"><rect id="cliprect" x="78" y="30" width="872" height="382"/></clipPath></defs>
+    <g id="scene"></g>
+    <g id="hud"></g>
+  </svg>
+</div>
+<noscript><p style="max-width:34em;margin:2em;font-family:sans-serif;color:#fff">Needs JavaScript: five
+generations of text analysis as S-curves, and what may come after 2026.</p></noscript>
+
+<script src="../shared/stepnav.js"></script>
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  function el(t, a) { var e = document.createElementNS(NS, t); for (var k in a) if (a[k] != null) e.setAttribute(k, a[k]); return e; }
+  function $(id) { return document.getElementById(id); }
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var scene = $("scene");
+  function add(t, a, alpha) { if (alpha != null && alpha < 1) a.opacity = Math.max(0, alpha).toFixed(3); var e = el(t, a); scene.appendChild(e); return e; }
+  function txt(s, a, alpha) { var t = add("text", a, alpha); if (s != null) t.textContent = s; return t; }
+  function tsp(t, s, a) { var x = el("tspan", a || {}); x.textContent = s; t.appendChild(x); return x; }
+
+  /* measured wrap with a cache (the scene is rebuilt on every frame) */
+  var cache = {}, probe = null;
+  function lines(s, width, size, weight) {
+    var key = s + "|" + width + "|" + size + "|" + (weight || "");
+    if (cache[key]) return cache[key];
+    if (!probe) { probe = el("text", { x: -9999, y: -9999 }); $("hud").appendChild(probe); }
+    probe.setAttribute("font-size", size); probe.setAttribute("font-weight", weight || 400);
+    var words = s.split(" "), out = [], cur = "";
+    words.forEach(function (w) {
+      var test = cur ? cur + " " + w : w; probe.textContent = test;
+      var wd = typeof probe.getComputedTextLength === "function" ? probe.getComputedTextLength() : test.length * size * .52;
+      if (cur && wd > width) { out.push(cur); cur = w; } else cur = test;
+    });
+    out.push(cur); probe.textContent = "";
+    return (cache[key] = out);
+  }
+
+  /* -- the frame, as a function of the morph m (0 = seventy years, 1 = 2016 to 2040) -- */
+  var X0 = 78, X1 = 950, Y0 = 52, HUMAN = .86, NOW = 2026;
+  var m = 0;
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function T0() { return lerp(1950, 2016, m); }
+  function YB() { return lerp(412, 236, m); }                 /* the time axis moves up to make room below */
+  function VMIN() { return lerp(0, .45, m); }
+  function VMAX() { return lerp(1.0, 1.25, m); }
+  function X(t) { return X0 + (t - T0()) / (2040 - T0()) * (X1 - X0); }
+  function Y(v) { return YB() - (v - VMIN()) / (VMAX() - VMIN()) * (YB() - Y0); }
+
+  function sig(z) { return 1 / (1 + Math.exp(-z)); }
+  var GEN = [
+    { cls: "era1", name: "Counting",        from: 1954, to: 1975, mid: 1961,   k: 2.6,  lo: .02, hi: .16,  onset: "1954", week: "WEEK 1", quote: "word frequencies, concordances", pos: [1951, .27, "start"] },
+    { cls: "era2", name: "Dictionaries",    from: 1966, to: 2002, mid: 1982,   k: 5.5,  lo: .16, hi: .30,  onset: "1966", week: "WEEK 2", quote: "the General Inquirer", pos: [1977, .40, "start"] },
+    { cls: "era3", name: "Classifiers",     from: 1998, to: 2016, mid: 2006,   k: 2.8,  lo: .30, hi: .47,  onset: "1998", week: "WEEK 3", quote: "weights learned from coded texts", pos: [2006, .52, "end"] },
+    { cls: "era4", name: "Neural networks", from: 2012, to: 2021, mid: 2016,   k: 1.5,  lo: .47, hi: .62,  onset: "2013", week: "WEEK 3", quote: "word2vec, then BERT", pos: [2013.5, .66, "end"] },
+    { cls: "era5", name: "Language models", from: 2019, to: 2026, mid: 2023.2, k: 1.15, lo: .62, hi: .865, onset: "2022", week: "WEEK 4", quote: "a prompted model matches one trained coder", pos: [2020, .78, "end"] }
+  ];
+  function level(g, t) { return g.lo + (g.hi - g.lo) * sig((t - g.mid) / g.k); }
+  var yNow = level(GEN[4], NOW);
+
+  /* two forecasts of the period: from where the field stood to where it was said to be */
+  var FORECASTS = [
+    { t0: 1954, v0: .02, t1: 1959, v1: HUMAN, lx: 1951.6, lv: .99, w: 128,
+      head: "FORECAST, 1954", body: "translation solved in “five, perhaps three years”", real: "in wide use from about 2016" },
+    { t0: 1960, v0: .077, t1: 1980, v1: 1.0, lx: 1981.6, lv: .985, w: 200,
+      head: "FORECAST, 1960", body: "machines “capable, within twenty years, of doing any work a man can do”", real: "has not happened" }
+  ];
+
+  /* the three columns under the stretched axis */
+  var COLS = [
+    { cls: "c0", t0: 2016.4, t1: 2025.2, x: 90, w: 290, head: "ALREADY HERE", sub: "shown in this course", since: 8, items: [
+        "On some constructs, a prompted model matches one trained coder",
+        "Open models run on a laptop, and the data stay there",
+        "Vision models code what a picture shows",
+        "Agents write and repair analysis code" ] },
+    { cls: "c1", t0: 2027, t1: 2030.8, x: null, w: 172, head: "LIKELY IN THE NEXT FEW YEARS", sub: "an expectation", since: 9, items: [
+        "Video and sound are coded as routinely as text",
+        "Agents run an analysis from the question to the report",
+        "Much of the text you collect was written with a model",
+        "Each use gets cheaper, and total use grows" ] },
+    { cls: "c2", t0: 2032.8, t1: 2040, x: null, w: 250, head: "OPEN", sub: "nobody knows", since: 10, items: [
+        "Will models code better than people agree with each other, and how would we measure that?",
+        "Will simulated respondents replace some surveys?",
+        "Will most published analyses have been checked by a person?",
+        "Is there a sixth curve, from a method that does not exist yet?" ] }
+  ];
+  var SCEN = [
+    { cls: "up",   end: 1.22, label: "it continues", fn: function (t) { return yNow + (1.22 - yNow) * Math.pow((t - NOW) / 14, 1.25); } },
+    { cls: "",     end: .885, label: "it levels off near the human coder", fn: function (t) { return yNow + (.885 - yNow) * (1 - Math.exp(-(t - NOW) / 2.2)); } },
+    { cls: "down", end: .74,  label: "it is held back", fn: function (t) { return yNow + (.74 - yNow) * (1 - Math.exp(-(t - NOW) / 5)) / (1 - Math.exp(-14 / 5)); } }
+  ];
+
+  var MAX = 12, state = 0, p = 1;       /* p: progress of the animation that belongs to the current step */
+  function since(s, ms) {               /* opacity of something that enters at step s */
+    if (state > s) return 1; if (state < s) return 0;
+    return Math.min(1, p * DUR[state] / (ms || 500));
+  }
+  var DUR = [0, 1600, 1600, 1600, 1600, 1600, 900, 2400, 600, 600, 1400, 600, 700];
+
+  function draw() {
+    while (scene.firstChild) scene.removeChild(scene.firstChild);
+    m = state > 7 ? 1 : state === 7 ? ease(p) : 0;
+    var yb = YB(), hist = 1 - m, i;
+    $("cliprect").setAttribute("height", yb - 30);
+
+    /* winters, clipped to the plot */
+    [[1966, 1980], [1987, 1994]].forEach(function (w) {
+      add("rect", { "class": "winter", x: X(w[0]), y: Y0, width: X(w[1]) - X(w[0]), height: yb - Y0, "clip-path": "url(#plot)" });
+      if (hist > .02) txt("AI WINTER", { x: (X(w[0]) + X(w[1])) / 2, y: yb - 8, "class": "winterl" }, hist);
+    });
+
+    /* the cone of what may come, under everything else */
+    if (state >= 7) {
+      var a7 = since(7, 2400) * m, up = "", dn = "", t;
+      for (t = NOW; t <= 2040; t += .5) { up += " L " + X(t).toFixed(1) + " " + Y(SCEN[0].fn(t)).toFixed(1); }
+      for (t = 2040; t >= NOW; t -= .5) { dn += " L " + X(t).toFixed(1) + " " + Y(SCEN[2].fn(t)).toFixed(1); }
+      add("path", { "class": "cone", d: "M " + X(NOW) + " " + Y(yNow) + up + dn + " Z" }, a7);
+    }
+
+    /* axes and ticks: decades for the seventy years, every second year in the close-up */
+    add("line", { "class": "axis", x1: X0, y1: yb, x2: X1, y2: yb });
+    add("line", { "class": "axis", x1: X0, y1: Y0, x2: X0, y2: yb });
+    for (var yr = 1950; yr <= 2040; yr += 2) {
+      var decade = yr % 10 === 0, a = decade ? 1 : Math.max(0, (m - .6) / .4);
+      if (a <= 0 || X(yr) < X0 - .5) continue;
+      add("line", { "class": "axis", x1: X(yr), y1: yb, x2: X(yr), y2: yb + 5 }, a);
+      txt(yr, { x: X(yr), y: yb + 17, "class": "tickl", "text-anchor": "middle", "font-size": "9.5" }, a);
+    }
+    txt("WHAT A MACHINE CAN DO WITH A TEXT", { x: X0 - 14, y: yb - 4, "class": "ylab",
+        transform: "rotate(-90 " + (X0 - 14) + " " + (yb - 4) + ")" });
+
+    /* the human line and now */
+    add("line", { "class": "human", x1: X0, y1: Y(HUMAN), x2: lerp(X(NOW), X1, m), y2: Y(HUMAN) });
+    txt("ONE TRAINED HUMAN CODER", { x: X(NOW) - 12, y: Y(HUMAN) - 6, "class": "humanl", "text-anchor": "end" });
+    add("line", { "class": "now", x1: X(NOW), y1: Y0 - 8, x2: X(NOW), y2: yb - 22 });
+    txt("2026 · NOW", { x: X(NOW), y: yb - 8, "class": "nowl" });
+
+    /* the five curves */
+    var dim = state === 6 ? lerp(1, .3, Math.min(1, p * 2)) : 1;      /* the forecasts take the stage */
+    GEN.forEach(function (g, i) {
+      if (state < i + 1) return;
+      var f = state === i + 1 ? ease(p) : 1, d = "", end = g.from + (g.to - g.from) * f;
+      for (var t = g.from; t < end; t += .25) d += (d ? " L " : "M ") + X(t).toFixed(1) + " " + Y(level(g, t)).toFixed(1);
+      d += (d ? " L " : "M ") + X(end).toFixed(1) + " " + Y(level(g, end)).toFixed(1);
+      var k = add("g", { "class": g.cls, "clip-path": "url(#plot)" });
+      k.appendChild(el("path", { "class": "curve", d: d }));
+      var la = since(i + 1, 600) * hist * (i === 0 && state === 6 ? Math.max(0, 1 - p * 3) : dim);   /* the first label lies under the forecast arrows */
+      if (la > .02) {
+        var lg = add("g", { "class": g.cls }, la);
+        var lx = X(g.pos[0]), ly = Y(g.pos[1]);
+        var t1 = el("text", { x: lx, y: ly, "class": "onset", "text-anchor": g.pos[2] }); lg.appendChild(t1);
+        tsp(t1, g.onset + " · " + g.name + "  "); tsp(t1, g.week, { "class": "wk" });
+        tsp(t1, g.quote, { x: lx, dy: 12, "class": "q" });
+        if (i < 3 && f === 1) { var e = el("text", { x: X(g.to) + 6, y: Y(g.hi) + 3.5, "class": "tickl", "font-size": "8.5" }); e.textContent = "levelled off"; lg.appendChild(e); }
+      }
+    });
+    if (state >= 5) add("circle", { "class": "here", cx: X(NOW), cy: Y(yNow), r: 4.5 }, since(5, 1600) > .95 ? 1 : 0);
+
+    /* two forecasts, and what happened */
+    if (state >= 6 && hist > .02) FORECASTS.forEach(function (fc, j) {
+      var a = Math.max(0, Math.min(1, (since(6, 900) * 900 - j * 350) / 450)) * hist;
+      if (a <= 0) return;
+      var x1 = X(fc.t0), y1 = Y(fc.v0), x2 = X(fc.t1), y2 = Y(fc.v1), ang = Math.atan2(y2 - y1, x2 - x1), s = 7;
+      add("line", { "class": "fc", x1: x1, y1: y1, x2: x2, y2: y2 }, a);
+      add("polygon", { "class": "fch", points: [[x2, y2], [x2 - s * Math.cos(ang - .45), y2 - s * Math.sin(ang - .45)], [x2 - s * Math.cos(ang + .45), y2 - s * Math.sin(ang + .45)]].map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ") }, a);
+      var lx = X(fc.lx), t = txt(null, { x: lx, y: Y(fc.lv), "class": "fcl" }, a);
+      tsp(t, fc.head, { "class": "h" });
+      lines(fc.body, fc.w, 10).forEach(function (ln) { tsp(t, ln, { x: lx, dy: 12.5 }); });
+      tsp(t, fc.real, { x: lx, dy: 12.5, "class": "r" });
+    });
+
+    /* ---- the close-up ---- */
+    if (state >= 7) {
+      txt("2026 TO 2040 · SCENARIOS AND QUESTIONS, NOT A FORECAST", { x: X(NOW) + 12, y: 30, "class": "kick" }, since(7, 2400) > .8 ? (since(7, 2400) - .8) * 5 : 0);
+    }
+    COLS.forEach(function (c) {
+      var a = since(c.since); if (a <= 0) return;
+      var xa = X(c.t0), xb = X(c.t1), x = c.x != null ? c.x : xa, y = yb + 30;
+      add("path", { "class": "brk " + c.cls, d: "M " + xa + " " + (y - 5) + " V " + y + " H " + xb + " V " + (y - 5) }, a);
+      var h = txt(c.head, { x: x, y: y + 18, "class": "colh " + c.cls }, a);
+      txt(c.sub, { x: x, y: y + 31, "class": "colsub" }, a);
+      var yy = y + 52;
+      c.items.forEach(function (it) {
+        add("circle", { "class": "dot", cx: x + 3, cy: yy - 3.2, r: 1.6 }, a);
+        var t = txt(null, { x: x + 12, y: yy, "class": "item" }, a);
+        lines(it, c.w - 12, 10).forEach(function (ln, j) { tsp(t, ln, { x: x + 12, dy: j ? 12.5 : 0 }); yy += 12.5; });
+        yy += 6;
+      });
+    });
+    if (state >= 10) SCEN.forEach(function (s, j) {
+      var f = state === 10 ? ease(Math.max(0, Math.min(1, p * 1.3 - j * .15))) : 1, d = "", end = NOW + 14 * f;
+      for (var t = NOW; t <= end + 1e-9; t += .5) d += (d ? " L " : "M ") + X(t).toFixed(1) + " " + Y(s.fn(t)).toFixed(1);
+      add("path", { "class": "future " + s.cls, d: d });
+      if (f > .98) txt(s.label, { x: X1 - 4, y: Y(s.end) + (j === 2 ? 15 : -7), "class": "fut " + s.cls });
+    });
+    if (state >= 11) {
+      var a11 = since(11);
+      [{ cls: "up", head: "PUSHES UP", body: "more capable models, agents, images and video, cheaper use", v: 1.2, w: 190 },
+       { cls: "down", head: "HOLDS BACK", body: "energy, money, training data, access to platform data", v: .655, w: 190 }].forEach(function (fo) {
+        var x = X(NOW) + 16, t = txt(null, { x: x, y: Y(fo.v), "class": "force " + fo.cls }, a11);
+        tsp(t, fo.head, { "class": "h" });
+        lines(fo.body, fo.w, 10).forEach(function (ln) { tsp(t, ln, { x: x, dy: 12.5 }); });
+      });
+    }
+    if (state >= 12) {
+      var a12 = since(12), by = 446;
+      add("rect", { "class": "bandr", x: X0, y: by, width: X1 - X0, height: 18, rx: 3 }, a12);
+      txt("STEP 04 · A SAMPLE CODED BY PEOPLE, AND THE COMPARISON WITH IT · IN ALL FIVE GENERATIONS, AND IN EVERY SCENARIO", { x: X0 + 10, y: by + 12.5, "class": "bandl" }, a12);
+      txt("Whichever line it follows", { x: X0 + 14, y: Y0 + 14, "class": "close" }, a12);
+      var t = txt(null, { x: X0 + 14, y: Y0 + 32, "class": "close2" }, a12);
+      lines("A number from a machine becomes a measurement once it has been compared with texts that people coded. That held for the word list of 1966, and it will hold for an agent.", 300, 10.5)
+        .forEach(function (ln, j) { tsp(t, ln, { x: X0 + 14, dy: j ? 13.5 : 0 }); });
+    }
+  }
+
+  /* -- scenes ------------------------------------------------------------
+       0      the frame: seventy years, one trained coder, two winters, now
+       1..5   one generation per click, drawn in front of the room
+       6      two forecasts of the period, and what happened
+       7      the axis stretches: 2016 to 2040, and the chart moves up
+       8      already here            9  likely in the next few years
+       10     open questions, and three dashed scenarios
+       11     what pushes the curve up, what holds it back
+       12     the band under all of it, and the closing sentence
+     -------------------------------------------------------------------- */
+  var raf = 0, t0 = 0;
+  function frame(now) {
+    p = Math.min(1, (now - t0) / DUR[state]);
+    draw();
+    if (p < 1) raf = requestAnimationFrame(frame);
+  }
+  CADCStepNav.attach({ max: MAX, hud: $("hud"), x: 984, y: 474,
+    go: function (n, from) {
+      cancelAnimationFrame(raf); state = n;
+      if (n === from + 1 && !reduced && DUR[n]) { p = 0; t0 = performance.now(); draw(); raf = requestAnimationFrame(frame); }
+      else { p = 1; draw(); }
+    } });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { cache = {}; if (p >= 1) draw(); });
+})();
+</script>
+</body>
+</html>
