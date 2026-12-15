@@ -80,9 +80,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-eb8f21f3969e0fe8a31df7ac806766f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-64483e1afc903bb0d48794ecfbd4b7f3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-eb8f21f3969e0fe8a31df7ac806766f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-ebd7a1f5d0118c1c2663e0a2e212e023.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-4a5b2f8afa44c4259da9fffea649e194.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-ebd7a1f5d0118c1c2663e0a2e212e023.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -633,64 +633,73 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cadc-section-label">
 <p>HOW IT IS GRADED</p>
 </div>
-<div class="cadc-matrix cadc-matrix--rubric">
+<p>The grade is based on the submitted code and report and on the poster. The talk at the mini-conference is not graded on its own: where a criterion sits between two bands, the talk and your answers to questions decide. A project without a validation of its measurement cannot pass.</p>
+<div class="cadc-matrix cadc-matrix--rubric-bands">
 <table class="caption-top table">
 <colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
 </colgroup>
 <thead>
 <tr class="header">
 <th>Criterion</th>
-<th>What we look for</th>
-<th>Weight</th>
+<th>9+</th>
+<th>8–9</th>
+<th>7–8</th>
+<th>6–7</th>
+<th>&lt;6</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Question &amp; framing</td>
-<td>A communication question that a computational method can actually answer, stated precisely, with the construct defined before the tool is chosen</td>
-<td>20%</td>
+<td>Methodological soundness of the analysis, including validation (40%)</td>
+<td>Correct choice of methods and procedures; a sound and complete analysis with a validation that holds up (gold standard, agreement, evaluation against it with a suitable metric); outstanding reporting and visualisation of the results.</td>
+<td>Correct choice of methods and procedures; a sound and complete analysis and validation with only minor mistakes.</td>
+<td>Appropriate methods and procedures, but some mistakes and missing information in the analysis or the validation.</td>
+<td>Overall appropriate methods and procedures, but considerable mistakes or an incomplete validation; the findings are still meaningful.</td>
+<td>The analysis contains grave mistakes, methods are applied wrongly, or the measurement is not validated.</td>
 </tr>
 <tr class="even">
-<td>Data &amp; access</td>
-<td>A defensible source, an honest account of what it covers and what it misses, sampling decisions made on purpose and documented</td>
-<td>20%</td>
+<td>Interpretation of the results (30%)</td>
+<td>Comprehensive and correct interpretation of the results.</td>
+<td>Correct interpretation of the results, although some aspects are missing.</td>
+<td>Good interpretation with smaller mistakes and missing information.</td>
+<td>The interpretation lacks clarity and is often imprecise, but the overall findings are still meaningful.</td>
+<td>The interpretation is wrong and the inferences drawn are not appropriate.</td>
 </tr>
 <tr class="odd">
-<td>Measurement &amp; validation</td>
-<td>A gold standard you built, agreement reported, the automated measure evaluated against it, and the right metric for the class balance you have</td>
-<td>30%</td>
+<td>Discussion and implications (10%)</td>
+<td>The discussion is comprehensive and in line with the findings, acknowledges the limitations well and names meaningful future directions.</td>
+<td>Good discussion; limitations and future directions could be developed further.</td>
+<td>The discussion is sufficient but unclear in places and leaves out relevant aspects.</td>
+<td>The discussion is sufficient but contains major errors and neglects limitations and future directions.</td>
+<td>The discussion is superficial and in places inappropriate (for example, causal language for a non-causal design) and does not acknowledge limitations.</td>
 </tr>
 <tr class="even">
-<td>Interpretation</td>
-<td>Conclusions that match the evidence, limitations named precisely, and a clear statement of which number you would defend</td>
-<td>20%</td>
+<td>Quality of the poster (15%)</td>
+<td>Well structured and well designed, legible from two metres; figures and text support the findings, and the validation is easy to find.</td>
+<td>Well structured; the layout or the figures could be improved.</td>
+<td>A good poster that could be clearer, better designed or less text-heavy.</td>
+<td>Sufficient structure, but text and figures do not fit together well and the poster is hard to read from a distance.</td>
+<td>Unstructured and unclear, too much text, and the figures do not support the findings.</td>
 </tr>
 <tr class="odd">
-<td>Presentation &amp; poster</td>
-<td>A clear five-minute talk, a poster that is legible from two metres, and answers that hold up under questioning</td>
-<td>10%</td>
+<td>Code hygiene (5%)</td>
+<td>The code runs from a clean start and renders the report; it is clearly organised and commented, contains no keys, tokens or raw personal data, and the data are fetched by a script or their source is documented.</td>
+<td>The code runs from a clean start with small fixes and is mostly clear; it contains no keys or raw personal data.</td>
+<td>The code runs after some fixes; its structure or comments are thin.</td>
+<td>The code runs only after considerable fixes and is hard to follow.</td>
+<td>The code does not run, or it contains API keys, tokens or raw personal data.</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="cadc-caption">
-<p><strong>Draft rubric:</strong> the criteria are fixed, the weights may still move. One grade per group; individual adjustment only where a group reports a genuine imbalance to their supervisor <strong>before</strong> week 8. AI use follows the same rules as everywhere else: see <a href="./ai.html">AI use</a>.</p>
-</div>
-</div>
-<div class="cadc-block">
-<div class="cadc-section-label">
-<p>POSTERS FROM EARLIER COHORTS</p>
-</div>
-<div class="cadc-posters cadc-posters--row">
-  <a href="slides/img/posters/poster1.png" style="--r:1.347"><img src="slides/img/posters/poster1.png" alt="Poster of an earlier cohort: emotions about the corona vaccines in tweets from the United Kingdom in 2021"></a>
-  <a href="slides/img/posters/poster2.png" style="--r:.767"><img src="slides/img/posters/poster2.png" alt="Poster of an earlier cohort: emotions in tweets after the attack on Peter R. de Vries"></a>
-  <a href="slides/img/posters/poster3.png" style="--r:.742"><img src="slides/img/posters/poster3.png" alt="Poster of an earlier cohort: has music become more negative over seventy years"></a>
-</div>
-<div class="cadc-caption">
-<p>Look at how these posters arrange the question, the main figure and the validation, and use the structure for your own.</p>
+<p>Each criterion is graded from 1 to 10; the project grade is the weighted mean of the five. One grade per group; individual adjustment only where a group reports a genuine imbalance to their supervisor <strong>before</strong> week 8. AI use follows the same rules as everywhere else: see <a href="./ai.html">AI use</a>.</p>
 </div>
 </div>
 </div>
